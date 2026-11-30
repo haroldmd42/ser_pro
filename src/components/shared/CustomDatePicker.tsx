@@ -194,7 +194,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1.5 right-0 sm:left-0 w-72 bg-white border border-[#D8DADD] rounded-2xl shadow-2xl overflow-hidden">
+        <div className="absolute z-50 mt-1.5 left-0 w-72 max-w-[calc(100vw-3rem)] bg-white border border-[#D8DADD] rounded-2xl shadow-2xl overflow-hidden">
           {/* Calendar Header (#2B2D31) */}
           <div className="px-4 py-3 bg-[#2B2D31] text-white flex items-center justify-between">
             <button

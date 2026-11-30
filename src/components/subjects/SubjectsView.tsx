@@ -33,6 +33,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
+import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
 
 interface SubjectsViewProps {
   selectedSubjectId: string | null;
@@ -87,13 +88,16 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
 
   if (subjects.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-[#D8DADD] p-10 text-center max-w-xl mx-auto">
+      <div className="bg-white rounded-2xl border border-[#D8DADD] p-8 sm:p-10 text-center max-w-xl mx-auto">
         <BookOpen className="w-10 h-10 text-[#FF6B4A] mx-auto mb-3" />
         <h3 className="font-display font-bold text-lg text-[#2B2D31]">
           Aún no tienes materias en {activeSemester?.name || 'este semestre'}
         </h3>
         <p className="text-xs text-[#5A6068] mt-1 mb-5">
-          Crea las asignaturas de <strong>{activeSemester?.name || 'este semestre'}</strong> para organizar tus actividades por Cortes Académicos y personalizar el porcentaje de cada corte.
+          Crea las asignaturas de{' '}
+          <strong>{activeSemester?.name || 'este semestre'}</strong> para
+          organizar tus actividades por Cortes Académicos y personalizar el
+          porcentaje de cada corte.
         </p>
         <button
           type="button"
@@ -110,6 +114,18 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const activeSubject =
     subjects.find((s) => s.id === selectedSubjectId) || subjects[0];
   const stats = subjectAnalytics[activeSubject.id];
+
+  const subjectDropdownOptions: SelectOption[] = subjects.map((sub) => {
+    const subStats = subjectAnalytics[sub.id];
+    const avg = subStats?.approximateAverage ?? null;
+    return {
+      value: sub.id,
+      label: sub.name,
+      sublabel: sub.professor || undefined,
+      dotColor: sub.color_tag || '#FF6B4A',
+      badge: avg !== null ? `Prom: ${avg.toFixed(2)}` : 'S/N',
+    };
+  });
 
   const handleDeleteSubject = async (subject: UniSubject) => {
     const confirmed = window.confirm(
@@ -167,9 +183,35 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   const w3 = getSubjectCorteWeight(activeSubject, 'corte_3');
 
   return (
-    <div className="space-y-6">
-      {/* Top Subject Selector Tabs */}
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="space-y-5 sm:space-y-6">
+      {/* MOBILE Subject Dropdown Selector (< sm) */}
+      <div className="sm:hidden bg-white p-3.5 rounded-2xl border border-[#D8DADD] flex items-center gap-2.5 shadow-2xs">
+        <div className="flex-1 min-w-0">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5A6068] block mb-1">
+            Materia Seleccionada
+          </span>
+          <CustomSelect
+            size="sm"
+            value={activeSubject.id}
+            onChange={(id) => {
+              onSelectSubject(id);
+              setEditingCorteId(null);
+            }}
+            options={subjectDropdownOptions}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={onOpenNewSubject}
+          className="mt-4 px-3 py-2 rounded-xl bg-[#2B2D31] text-white text-xs font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5 text-[#FF6B4A]" />
+          <span>Nueva</span>
+        </button>
+      </div>
+
+      {/* DESKTOP / TABLET Subject Selector Tabs (sm and above) */}
+      <div className="hidden sm:flex flex-wrap items-center gap-2.5">
         {subjects.map((sub) => {
           const subStats = subjectAnalytics[sub.id];
           const avg = subStats?.approximateAverage ?? null;
@@ -227,28 +269,28 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
           className="h-2 w-full"
           style={{ backgroundColor: activeSubject.color_tag || '#FF6B4A' }}
         />
-        <div className="p-6 lg:p-7">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="p-4 sm:p-6 lg:p-7">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div>
-              <div className="flex flex-wrap items-center gap-2.5 mb-2">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 {activeSubject.code && (
-                  <span className="px-2.5 py-1 rounded-lg bg-[#2B2D31] text-white font-mono-num text-xs font-bold">
+                  <span className="px-2.5 py-0.5 sm:py-1 rounded-lg bg-[#2B2D31] text-white font-mono-num text-xs font-bold">
                     {activeSubject.code}
                   </span>
                 )}
-                <span className="px-2.5 py-1 rounded-lg bg-[#F7F7F5] border border-[#D8DADD] text-xs font-medium text-[#5A6068]">
-                  {activeSubject.credits} Créditos Académicos
+                <span className="px-2.5 py-0.5 sm:py-1 rounded-lg bg-[#F7F7F5] border border-[#D8DADD] text-xs font-medium text-[#5A6068]">
+                  {activeSubject.credits} Créditos
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#F7F7F5] border border-[#D8DADD] text-xs font-mono-num font-semibold text-[#2B2D31]">
+                <span className="px-2.5 py-0.5 sm:py-1 rounded-lg bg-[#F7F7F5] border border-[#D8DADD] text-xs font-mono-num font-semibold text-[#2B2D31]">
                   Cortes: {w1}% · {w2}% · {w3}%
                 </span>
               </div>
 
-              <h2 className="font-display text-2xl font-bold text-[#2B2D31]">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#2B2D31]">
                 {activeSubject.name}
               </h2>
               {activeSubject.professor && (
-                <p className="text-sm text-[#5A6068] mt-0.5">
+                <p className="text-xs sm:text-sm text-[#5A6068] mt-0.5">
                   Docente:{' '}
                   <strong className="text-[#2B2D31]">
                     {activeSubject.professor}
@@ -256,23 +298,23 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-2.5 mt-4">
+              <div className="flex flex-wrap items-center gap-2 mt-4">
                 <button
                   type="button"
                   onClick={() => onOpenNewTask(activeSubject.id)}
-                  className="px-4 py-2 rounded-xl bg-[#FF6B4A] hover:bg-[#e85a3a] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3.5 sm:px-4 py-2 rounded-xl bg-[#FF6B4A] hover:bg-[#e85a3a] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Registrar Tarea / Evaluación</span>
+                  <span>Registrar Tarea</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onOpenEditSubject(activeSubject)}
-                  className="px-3.5 py-2 rounded-xl bg-[#F7F7F5] hover:bg-[#D8DADD]/50 text-[#2B2D31] border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-[#F7F7F5] hover:bg-[#D8DADD]/50 text-[#2B2D31] border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5 text-[#5A6068]" />
-                  <span>Editar Materia y Cortes</span>
+                  <span>Editar Materia</span>
                 </button>
 
                 <button
@@ -281,19 +323,19 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   className="px-3 py-2 rounded-xl bg-[#F7F7F5] hover:bg-[#FF6B4A]/15 text-[#5A6068] hover:text-[#FF6B4A] border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Eliminar</span>
+                  <span className="hidden sm:inline">Eliminar</span>
                 </button>
               </div>
             </div>
 
             {/* Grade Analytics Box */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F7F7F5] p-4 rounded-2xl border border-[#D8DADD] shrink-0">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 bg-[#F7F7F5] p-3 sm:p-4 rounded-2xl border border-[#D8DADD] shrink-0">
               <div className="p-2.5 bg-white rounded-xl border border-[#D8DADD]">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
-                  Promedio Evaluado
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
+                  Prom. Evaluado
                 </span>
                 <span
-                  className={`font-mono-num text-2xl font-bold block mt-1 ${
+                  className={`font-mono-num text-xl sm:text-2xl font-bold block mt-1 ${
                     stats?.approximateAverage === null
                       ? 'text-[#5A6068]'
                       : stats.approximateAverage >= passing
@@ -307,27 +349,27 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                     : 'S/N'}
                 </span>
                 <span className="text-[10px] text-[#5A6068]">
-                  De lo calificado ({stats?.evaluatedWeightPercent ?? 0}%)
+                  Calificado ({stats?.evaluatedWeightPercent ?? 0}%)
                 </span>
               </div>
 
               <div className="p-2.5 bg-white rounded-xl border border-[#D8DADD]">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
-                  Total Nota Única
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
+                  Nota Única
                 </span>
-                <span className="font-mono-num text-2xl font-bold text-[#2B2D31] block mt-1">
+                <span className="font-mono-num text-xl sm:text-2xl font-bold text-[#2B2D31] block mt-1">
                   {stats ? stats.totalCourseGrade.toFixed(2) : '0.00'}
                 </span>
                 <span className="text-[10px] text-[#5A6068] font-mono-num">
-                  Acumulado ({stats ? stats.totalCoursePercent.toFixed(2) : '0.00'}%)
+                  Acum. ({stats ? stats.totalCoursePercent.toFixed(1) : '0.0'}%)
                 </span>
               </div>
 
               <div className="p-2.5 bg-white rounded-xl border border-[#D8DADD]">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
-                  Notas por Corte
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
+                  Notas Corte
                 </span>
-                <div className="font-mono-num text-xs font-bold text-[#2B2D31] mt-1.5 space-y-0.5">
+                <div className="font-mono-num text-[11px] sm:text-xs font-bold text-[#2B2D31] mt-1 space-y-0.5">
                   <div className="flex justify-between">
                     <span className="text-[#5A6068]">C1 ({w1}%):</span>
                     <span>
@@ -350,10 +392,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               </div>
 
               <div className="p-2.5 bg-white rounded-xl border border-[#D8DADD]">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block">
                   Avance Tareas
                 </span>
-                <span className="font-mono-num text-xl font-bold text-[#2B2D31] block mt-1">
+                <span className="font-mono-num text-lg sm:text-xl font-bold text-[#2B2D31] block mt-1">
                   {stats?.completedTasks ?? 0} / {stats?.totalTasks ?? 0}
                 </span>
                 <span className="text-[10px] text-[#FF6B4A] font-semibold">
@@ -366,40 +408,37 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
       </div>
 
       {/* View Mode Switcher & Status Filter */}
-      <div className="bg-white rounded-2xl border border-[#D8DADD] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="bg-white rounded-2xl border border-[#D8DADD] p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
           <button
             type="button"
             onClick={() => setViewMode('cortes')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               viewMode === 'cortes'
                 ? 'bg-[#2B2D31] text-white shadow-2xs'
                 : 'bg-[#F7F7F5] text-[#5A6068] hover:text-[#2B2D31]'
             }`}
           >
-            <Table2 className="w-3.5 h-3.5 text-[#FF6B4A]" />
-            <span>Planilla por Cortes Académicos</span>
+            <Table2 className="w-3.5 h-3.5 text-[#FF6B4A] shrink-0" />
+            <span className="truncate">Por Cortes</span>
           </button>
 
           <button
             type="button"
             onClick={() => setViewMode('categories')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               viewMode === 'categories'
                 ? 'bg-[#2B2D31] text-white shadow-2xs'
                 : 'bg-[#F7F7F5] text-[#5A6068] hover:text-[#2B2D31]'
             }`}
           >
-            <LayoutList className="w-3.5 h-3.5 text-[#FF6B4A]" />
-            <span>Agrupado por Tipo de Evaluación</span>
+            <LayoutList className="w-3.5 h-3.5 text-[#FF6B4A] shrink-0" />
+            <span className="truncate">Por Tipo de Tarea</span>
           </button>
         </div>
 
         {/* Status Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold text-[#5A6068] mr-1">
-            Mostrar:
-          </span>
+        <div className="grid grid-cols-3 sm:flex items-center gap-1.5">
           {(
             [
               { id: 'all', label: `Todas (${stats?.totalTasks ?? 0})` },
@@ -417,7 +456,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold text-center transition-all cursor-pointer ${
                 statusFilter === tab.id
                   ? 'bg-[#FF6B4A] text-white'
                   : 'bg-[#F7F7F5] text-[#5A6068] hover:text-[#2B2D31]'
@@ -457,12 +496,12 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 className="bg-white rounded-2xl border border-[#D8DADD] overflow-hidden shadow-2xs"
               >
                 {/* Corte Accordion Header with Inline Percentage Editor */}
-                <div className="px-5 py-3.5 bg-[#F7F7F5] border-b border-[#D8DADD] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                <div className="p-4 sm:px-5 sm:py-3.5 bg-[#F7F7F5] border-b border-[#D8DADD] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="flex items-start sm:items-center gap-3">
                     <button
                       type="button"
                       onClick={() => toggleCorteCollapse(corteMeta.id)}
-                      className="w-8 h-8 rounded-lg bg-white border border-[#D8DADD] hover:border-[#2B2D31] text-[#2B2D31] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white border border-[#D8DADD] hover:border-[#2B2D31] text-[#2B2D31] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                     >
                       {isCollapsed ? (
                         <ChevronRight className="w-4 h-4" />
@@ -471,8 +510,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       )}
                     </button>
 
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <h3 className="font-display font-bold text-sm sm:text-base text-[#2B2D31] tracking-tight">
                           {corteMeta.label}
                         </h3>
@@ -480,7 +519,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                           type="button"
                           onClick={() => startEditingCorteWeight(corteMeta.id)}
                           title="Haz clic para editar el porcentaje de este corte"
-                          className="px-2.5 py-0.5 rounded-md bg-[#2B2D31] hover:bg-[#FF6B4A] text-white font-mono-num text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2 py-0.5 rounded-md bg-[#2B2D31] hover:bg-[#FF6B4A] text-white font-mono-num text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <span>{configuredCorteWeight.toFixed(2)} %</span>
                           <Edit3 className="w-3 h-3 opacity-80" />
@@ -490,10 +529,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                           {corteStats?.totalTasks ?? 0} cumplidas
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#5A6068]">
+                      <p className="text-[11px] text-[#5A6068] mt-0.5">
                         {corteMeta.shortLabel} académico (
                         {configuredCorteWeight.toFixed(2)} % de la nota
-                        definitiva de {activeSubject.name})
+                        definitiva)
                       </p>
                     </div>
                   </div>
@@ -543,10 +582,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => startEditingCorteWeight(corteMeta.id)}
-                        className="px-3 py-2 rounded-xl bg-white hover:bg-[#F7F7F5] text-[#5A6068] hover:text-[#2B2D31] border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-[#F7F7F5] text-[#5A6068] hover:text-[#2B2D31] border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Percent className="w-3.5 h-3.5 text-[#FF6B4A]" />
-                        <span>Editar % Corte</span>
+                        <span>Editar %</span>
                       </button>
                     )}
 
@@ -555,7 +594,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       onClick={() =>
                         onOpenNewTask(activeSubject.id, undefined, corteMeta.id)
                       }
-                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#2B2D31] text-[#2B2D31] hover:text-white border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white hover:bg-[#2B2D31] text-[#2B2D31] hover:text-white border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5 text-[#FF6B4A]" />
                       <span>Agregar a {corteMeta.shortLabel}</span>
@@ -563,9 +602,216 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Corte Table Content */}
+                {/* MOBILE CARDS VIEW FOR THIS CORTE (< md) */}
                 {!isCollapsed && (
-                  <div className="overflow-x-auto">
+                  <div className="md:hidden divide-y divide-[#D8DADD]">
+                    {filteredItems.length === 0 ? (
+                      <div className="p-6 text-center text-xs text-[#5A6068]">
+                        <p>
+                          No hay actividades registradas en{' '}
+                          <strong>{corteMeta.label}</strong>.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenNewTask(
+                              activeSubject.id,
+                              undefined,
+                              corteMeta.id
+                            )
+                          }
+                          className="text-[#FF6B4A] font-semibold hover:underline cursor-pointer mt-1.5 inline-block"
+                        >
+                          + Registrar actividad en este corte
+                        </button>
+                      </div>
+                    ) : (
+                      filteredItems.map((item) => {
+                        const { task } = item;
+                        const cat =
+                          TASK_CATEGORIES[task.task_type] ??
+                          TASK_CATEGORIES.otro;
+                        const prio = TASK_PRIORITY_META[task.priority];
+                        const isCompleted = task.status === 'completed';
+
+                        return (
+                          <div key={task.id} className="p-4 space-y-3">
+                            {/* Top Row: Checkbox + Icon + Title + Badges */}
+                            <div className="flex items-start gap-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleTaskCompletion(task)}
+                                className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                                  isCompleted
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'border-2 border-[#5A6068] hover:border-[#FF6B4A]'
+                                }`}
+                              >
+                                {isCompleted && (
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A6068] inline-flex items-center gap-1">
+                                    <CategoryIcon
+                                      category={task.task_type}
+                                      className="w-3 h-3 text-[#FF6B4A]"
+                                    />
+                                    {cat.shortLabel}
+                                  </span>
+                                  <span
+                                    className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border ${
+                                      isCompleted
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                        : 'bg-[#FF6B4A]/10 text-[#FF6B4A] border-[#FF6B4A]/25'
+                                    }`}
+                                  >
+                                    {isCompleted ? 'Cumplida' : 'Pendiente'}
+                                  </span>
+                                  <span
+                                    className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border ${prio.badgeStyle}`}
+                                  >
+                                    {prio.label}
+                                  </span>
+                                </div>
+                                <h4 className="font-display font-bold text-sm text-[#2B2D31]">
+                                  {task.title}
+                                </h4>
+                                {task.due_date && (
+                                  <span className="text-[11px] text-[#5A6068] inline-flex items-center gap-1 font-mono-num mt-0.5">
+                                    <Calendar className="w-3 h-3 text-[#FF6B4A]" />
+                                    {new Date(task.due_date).toLocaleDateString(
+                                      'es-CO',
+                                      {
+                                        day: '2-digit',
+                                        month: 'short',
+                                        year: 'numeric',
+                                      }
+                                    )}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Middle 3-Column Metrics Grid */}
+                            <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F7F7F5] border border-[#D8DADD] text-center">
+                              <div>
+                                <span className="text-[10px] text-[#5A6068] block">
+                                  Peso Corte
+                                </span>
+                                <span className="font-mono-num text-xs font-bold text-[#2B2D31]">
+                                  {item.effectiveWeightInCorte.toFixed(1)}%
+                                </span>
+                              </div>
+                              <div className="border-x border-[#D8DADD]">
+                                <span className="text-[10px] text-[#5A6068] block">
+                                  Calificación
+                                </span>
+                                <span
+                                  className={`font-mono-num text-xs font-bold ${
+                                    item.normalizedGrade !== null
+                                      ? 'text-[#2B2D31]'
+                                      : 'text-[#FF6B4A]'
+                                  }`}
+                                >
+                                  {item.normalizedGrade !== null
+                                    ? `${item.normalizedGrade.toFixed(2)} / ${scale.toFixed(1)}`
+                                    : 'Sin nota'}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] text-[#5A6068] block">
+                                  Aporte Curso
+                                </span>
+                                <span className="font-mono-num text-xs font-bold text-[#2B2D31]">
+                                  {item.courseContributionPercent.toFixed(2)}%
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Bottom Mobile Action Row */}
+                            <div className="flex items-center justify-between gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => onOpenGradeModal(task)}
+                                className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+                                  item.normalizedGrade !== null
+                                    ? 'bg-[#2B2D31] text-white'
+                                    : 'bg-[#FF6B4A] text-white'
+                                }`}
+                              >
+                                <Award className="w-3.5 h-3.5" />
+                                <span>
+                                  {item.normalizedGrade !== null
+                                    ? `Editar Nota (${item.normalizedGrade.toFixed(2)})`
+                                    : 'Calificar Actividad'}
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => onOpenEditTask(task)}
+                                className="p-2 rounded-xl bg-[#F7F7F5] text-[#5A6068] border border-[#D8DADD]"
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTask(task)}
+                                className="p-2 rounded-xl bg-[#F7F7F5] text-[#5A6068] hover:text-[#FF6B4A] border border-[#D8DADD]"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+
+                    {/* Mobile Corte Total Footer */}
+                    <div className="p-4 bg-[#F7F7F5] border-t-2 border-[#D8DADD] flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-[#2B2D31] text-white font-serif italic text-sm flex items-center justify-center shrink-0">
+                          x̄
+                        </span>
+                        <div>
+                          <span className="text-xs font-bold text-[#2B2D31] block">
+                            {corteMeta.totalLabel} ({configuredCorteWeight}%)
+                          </span>
+                          <span className="text-[11px] text-[#5A6068] font-mono-num">
+                            Aporta:{' '}
+                            {corteStats
+                              ? `${corteStats.coursePointsContributed.toFixed(2)} pts`
+                              : '0.00 pts'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-right font-mono-num">
+                        <span className="text-base font-bold text-[#2B2D31] block">
+                          {corteStats
+                            ? corteStats.corteTotalGrade.toFixed(2)
+                            : '0.00'}{' '}
+                          <span className="text-xs font-normal text-[#5A6068]">
+                            / {scale.toFixed(1)}
+                          </span>
+                        </span>
+                        <span className="text-[10px] text-[#5A6068]">
+                          {corteStats
+                            ? `${corteStats.corteAchievedPercent.toFixed(1)}% del corte`
+                            : '0.0%'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* DESKTOP TABLE VIEW FOR THIS CORTE (md and above) */}
+                {!isCollapsed && (
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-[#D8DADD] bg-white text-[11px] font-semibold uppercase tracking-wider text-[#5A6068]">
@@ -633,7 +879,6 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                                 key={task.id}
                                 className="hover:bg-[#F7F7F5]/65 transition-colors"
                               >
-                                {/* Col 1: Activity Title & Type */}
                                 <td className="py-3.5 px-5">
                                   <div className="flex items-start gap-3">
                                     <button
@@ -705,12 +950,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                                   </div>
                                 </td>
 
-                                {/* Col 2: Weight in Corte */}
                                 <td className="py-3.5 px-4 text-right font-mono-num text-xs text-[#2B2D31] whitespace-nowrap">
                                   {item.effectiveWeightInCorte.toFixed(2)} %
                                 </td>
 
-                                {/* Col 3: Grade */}
                                 <td className="py-3.5 px-4 text-right font-mono-num whitespace-nowrap">
                                   {item.normalizedGrade !== null ? (
                                     <button
@@ -733,24 +976,20 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                                   )}
                                 </td>
 
-                                {/* Col 4: Range */}
                                 <td className="py-3.5 px-4 text-right font-mono-num text-xs text-[#5A6068] whitespace-nowrap">
                                   0.00–{scale.toFixed(2)}
                                 </td>
 
-                                {/* Col 5: Percentage */}
                                 <td className="py-3.5 px-4 text-right font-mono-num text-xs text-[#5A6068] whitespace-nowrap">
                                   {item.achievedPercent !== null
                                     ? `${item.achievedPercent.toFixed(2)} %`
                                     : '-'}
                                 </td>
 
-                                {/* Col 6: Contribution to Course */}
                                 <td className="py-3.5 px-4 text-right font-mono-num text-xs font-semibold text-[#2B2D31] whitespace-nowrap">
                                   {item.courseContributionPercent.toFixed(2)} %
                                 </td>
 
-                                {/* Col 7: Actions */}
                                 <td className="py-3.5 px-5 text-right whitespace-nowrap">
                                   <div className="inline-flex items-center gap-1.5">
                                     <button
@@ -784,7 +1023,6 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                           })
                         )}
 
-                        {/* Corte Total Footer Row */}
                         <tr className="bg-[#F7F7F5] border-t-2 border-[#D8DADD] font-bold text-[#2B2D31]">
                           <td className="py-3.5 px-5">
                             <div className="flex items-center gap-3">
@@ -848,14 +1086,14 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
             );
           })}
 
-          {/* Grand Total Summary Bar: Total NOTA ÚNICA / Total del curso */}
-          <div className="bg-[#2B2D31] text-white rounded-2xl border border-[#2B2D31] p-5 sm:px-6 shadow-sm">
+          {/* Grand Total Summary Bar */}
+          <div className="bg-[#2B2D31] text-white rounded-2xl border border-[#2B2D31] p-4 sm:p-5 sm:px-6 shadow-sm">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#FF6B4A] text-white font-serif italic text-lg font-bold flex items-center justify-center shrink-0">
                   x̄
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#D8DADD] block">
                     CÁLCULO TOTAL ·{' '}
                     {stats
@@ -863,27 +1101,27 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       : '100.00'}{' '}
                     %
                   </span>
-                  <h4 className="font-display font-bold text-base sm:text-lg text-white">
+                  <h4 className="font-display font-bold text-sm sm:text-lg text-white truncate">
                     Total NOTA ÚNICA / Total del curso ({activeSubject.name})
                   </h4>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 sm:gap-8 border-t md:border-t-0 border-white/10 pt-3 md:pt-0">
+              <div className="grid grid-cols-3 gap-3 sm:gap-8 border-t md:border-t-0 border-white/10 pt-3 md:pt-0 text-center sm:text-left">
                 <div>
-                  <span className="text-[11px] text-[#D8DADD] block">
+                  <span className="text-[10px] sm:text-[11px] text-[#D8DADD] block">
                     Nota Acumulada
                   </span>
-                  <span className="font-mono-num text-xl font-bold text-white">
+                  <span className="font-mono-num text-lg sm:text-xl font-bold text-white">
                     {stats ? stats.totalCourseGrade.toFixed(2) : '0.00'}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-[11px] text-[#D8DADD] block">
-                    Promedio Aproximado
+                  <span className="text-[10px] sm:text-[11px] text-[#D8DADD] block">
+                    Prom. Aprox.
                   </span>
-                  <span className="font-mono-num text-xl font-bold text-[#FF6B4A]">
+                  <span className="font-mono-num text-lg sm:text-xl font-bold text-[#FF6B4A]">
                     {stats?.approximateAverage !== null &&
                     stats?.approximateAverage !== undefined
                       ? stats.approximateAverage.toFixed(2)
@@ -892,11 +1130,11 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 </div>
 
                 <div>
-                  <span className="text-[11px] text-[#D8DADD] block">
-                    Porcentaje Curso
+                  <span className="text-[10px] sm:text-[11px] text-[#D8DADD] block">
+                    Avance Curso
                   </span>
-                  <span className="font-mono-num text-xl font-bold text-emerald-400">
-                    {stats ? stats.totalCoursePercent.toFixed(2) : '0.00'} %
+                  <span className="font-mono-num text-lg sm:text-xl font-bold text-emerald-400">
+                    {stats ? stats.totalCoursePercent.toFixed(1) : '0.0'} %
                   </span>
                 </div>
               </div>
@@ -929,14 +1167,14 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                 key={cat.id}
                 className="bg-white rounded-2xl border border-[#D8DADD] overflow-hidden shadow-2xs"
               >
-                <div className="px-6 py-4 bg-[#F7F7F5] border-b border-[#D8DADD] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="p-4 sm:px-6 bg-[#F7F7F5] border-b border-[#D8DADD] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#2B2D31] text-white flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[#2B2D31] text-white flex items-center justify-center shrink-0">
                       <CategoryIcon category={cat.id} className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-display font-bold text-base text-[#2B2D31]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display font-bold text-sm sm:text-base text-[#2B2D31]">
                           {cat.label}
                         </h3>
                         <span className="px-2 py-0.5 rounded-md bg-white border border-[#D8DADD] font-mono-num text-xs font-semibold text-[#5A6068]">
@@ -950,15 +1188,13 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5 self-end sm:self-center">
                     {bucket?.average !== null &&
                       bucket?.average !== undefined && (
-                        <div className="px-3 py-1.5 rounded-xl bg-white border border-[#D8DADD] flex items-center gap-2">
+                        <div className="px-3 py-1.5 rounded-xl bg-white border border-[#D8DADD] flex items-center gap-1.5">
                           <TrendingUp className="w-3.5 h-3.5 text-[#FF6B4A]" />
-                          <span className="text-xs text-[#5A6068]">
-                            Promedio {cat.shortLabel}:
-                          </span>
-                          <span className="font-mono-num text-sm font-bold text-[#2B2D31]">
+                          <span className="text-xs text-[#5A6068]">Prom:</span>
+                          <span className="font-mono-num text-xs sm:text-sm font-bold text-[#2B2D31]">
                             {bucket.average.toFixed(2)}
                           </span>
                         </div>
@@ -967,7 +1203,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenNewTask(activeSubject.id, cat.id)}
-                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#2B2D31] text-[#2B2D31] hover:text-white border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white hover:bg-[#2B2D31] text-[#2B2D31] hover:text-white border border-[#D8DADD] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Agregar {cat.shortLabel}</span>
@@ -993,9 +1229,9 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       return (
                         <div
                           key={task.id}
-                          className="p-4 sm:px-6 hover:bg-[#F7F7F5]/60 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                          className="p-4 sm:px-6 hover:bg-[#F7F7F5]/60 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                         >
-                          <div className="flex items-start gap-3.5 min-w-0">
+                          <div className="flex items-start gap-3 min-w-0">
                             <button
                               type="button"
                               onClick={() => toggleTaskCompletion(task)}
@@ -1011,7 +1247,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                             </button>
 
                             <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <div className="flex flex-wrap items-center gap-1.5 mb-1">
                                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#2B2D31] text-white">
                                   {corteMeta.shortLabel} ({corteW}%)
                                 </span>
@@ -1027,7 +1263,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                             <button
                               type="button"
                               onClick={() => onOpenGradeModal(task)}

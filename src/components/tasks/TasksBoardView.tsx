@@ -3,10 +3,12 @@ import {
   Award,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   Edit3,
   Filter,
   Plus,
   Search,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import {
@@ -60,6 +62,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
     TaskCategoryType | 'all'
   >('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
 
   const subjectMap = useMemo(
     () => new Map<string, UniSubject>(subjects.map((s) => [s.id, s])),
@@ -68,6 +71,46 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
 
   const activeFilteredSubject =
     subjectFilter !== 'all' ? subjectMap.get(subjectFilter) : undefined;
+
+  const statusTabs: { id: FilterStatusMode; label: string; count: number }[] =
+    useMemo(
+      () => [
+        { id: 'all', label: 'Todas las Actividades', count: tasks.length },
+        {
+          id: 'pending',
+          label: 'Pendientes',
+          count: tasks.filter((t) => t.status !== 'completed').length,
+        },
+        {
+          id: 'completed',
+          label: 'Cumplidas',
+          count: tasks.filter((t) => t.status === 'completed').length,
+        },
+        {
+          id: 'ungraded_completed',
+          label: 'Cumplidas sin Nota',
+          count: tasks.filter(
+            (t) => t.status === 'completed' && t.grade === null
+          ).length,
+        },
+        {
+          id: 'graded',
+          label: 'Con Calificación',
+          count: tasks.filter((t) => t.grade !== null).length,
+        },
+      ],
+      [tasks]
+    );
+
+  const statusSelectOptions: SelectOption[] = useMemo(
+    () =>
+      statusTabs.map((t) => ({
+        value: t.id,
+        label: t.label,
+        badge: String(t.count),
+      })),
+    [statusTabs]
+  );
 
   const subjectOptions: SelectOption[] = useMemo(
     () => [
@@ -107,6 +150,11 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
     ],
     []
   );
+
+  const activeFiltersCount =
+    (subjectFilter !== 'all' ? 1 : 0) +
+    (corteFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0);
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
@@ -159,43 +207,26 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Filter & Search Bar */}
-      <div className="bg-white rounded-2xl border border-[#D8DADD] p-5 space-y-4 shadow-2xs">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          {/* Status Pills */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                { id: 'all', label: `Todas (${tasks.length})` },
-                {
-                  id: 'pending',
-                  label: `Pendientes (${
-                    tasks.filter((t) => t.status !== 'completed').length
-                  })`,
-                },
-                {
-                  id: 'completed',
-                  label: `Cumplidas (${
-                    tasks.filter((t) => t.status === 'completed').length
-                  })`,
-                },
-                {
-                  id: 'ungraded_completed',
-                  label: `Cumplidas sin Nota (${
-                    tasks.filter(
-                      (t) => t.status === 'completed' && t.grade === null
-                    ).length
-                  })`,
-                },
-                {
-                  id: 'graded',
-                  label: `Con Calificación (${
-                    tasks.filter((t) => t.grade !== null).length
-                  })`,
-                },
-              ] as const
-            ).map((tab) => (
+      <div className="bg-white rounded-2xl border border-[#D8DADD] p-4 sm:p-5 space-y-4 shadow-2xs">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+          {/* MOBILE Status Dropdown (< sm) */}
+          <div className="sm:hidden">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5A6068] block mb-1">
+              Estado de Actividades
+            </span>
+            <CustomSelect
+              size="sm"
+              value={statusMode}
+              onChange={(val) => setStatusMode(val as FilterStatusMode)}
+              options={statusSelectOptions}
+            />
+          </div>
+
+          {/* DESKTOP Status Pills (sm and above) */}
+          <div className="hidden sm:flex flex-wrap items-center gap-1.5">
+            {statusTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -206,26 +237,55 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                     : 'bg-[#F7F7F5] text-[#5A6068] hover:text-[#2B2D31]'
                 }`}
               >
-                {tab.label}
+                {tab.label} ({tab.count})
               </button>
             ))}
           </div>
 
-          {/* Search Box */}
-          <div className="relative w-full lg:w-72">
-            <Search className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar parcial, proyecto, quiz, materia..."
-              className="w-full pl-10 pr-4 py-2 text-xs bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
-            />
+          {/* Search Box & Mobile Filter Accordion Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 lg:w-72">
+              <Search className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar parcial, proyecto, materia..."
+                className="w-full pl-10 pr-4 py-2 text-xs bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              className={`md:hidden px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                mobileFiltersOpen || activeFiltersCount > 0
+                  ? 'bg-[#2B2D31] text-white border-[#2B2D31]'
+                  : 'bg-[#F7F7F5] text-[#2B2D31] border-[#D8DADD]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B4A]" />
+              <span>Filtros</span>
+              {activeFiltersCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-[#FF6B4A] text-white font-mono-num text-[10px]">
+                  {activeFiltersCount}
+                </span>
+              )}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${
+                  mobileFiltersOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
           </div>
         </div>
 
-        {/* Second Row: CustomSelect Dropdowns for Subject, Corte, and Category */}
-        <div className="pt-3 border-t border-[#D8DADD]/70 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        {/* Second Row: CustomSelect Dropdowns for Subject, Corte, and Category (Collapsible on mobile, always open on md+) */}
+        <div
+          className={`${
+            mobileFiltersOpen ? 'flex' : 'hidden md:flex'
+          } pt-3 border-t border-[#D8DADD]/70 flex-col xl:flex-row xl:items-center xl:justify-between gap-3`}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 max-w-3xl">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A6068] block mb-1">
@@ -278,7 +338,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
               )
             }
             disabled={subjects.length === 0}
-            className="px-4 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#e85a3a] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 self-end"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#e85a3a] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 self-end"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Registrar Actividad</span>
@@ -289,7 +349,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
       {/* Tasks List */}
       <div className="bg-white rounded-2xl border border-[#D8DADD] overflow-hidden shadow-2xs">
         {filteredTasks.length === 0 ? (
-          <div className="p-12 text-center">
+          <div className="p-10 sm:p-12 text-center">
             <Filter className="w-8 h-8 text-[#5A6068] mx-auto mb-2 opacity-60" />
             <p className="text-sm font-semibold text-[#2B2D31]">
               No se encontraron actividades con los filtros seleccionados
@@ -314,9 +374,9 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
               return (
                 <div
                   key={task.id}
-                  className="p-5 hover:bg-[#F7F7F5]/60 transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+                  className="p-4 sm:p-5 hover:bg-[#F7F7F5]/60 transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-4"
                 >
-                  <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
                     <button
                       type="button"
                       onClick={() => toggleTaskCompletion(task)}
@@ -335,7 +395,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                     </button>
 
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
                         {subject && (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#2B2D31] text-white text-[11px] font-semibold">
                             <span
@@ -354,13 +414,13 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                         </span>
 
                         <span
-                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border inline-flex items-center gap-1.5 ${cat.badgeBg} ${cat.badgeText} ${cat.badgeBorder}`}
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border inline-flex items-center gap-1 ${cat.badgeBg} ${cat.badgeText} ${cat.badgeBorder}`}
                         >
                           <CategoryIcon
                             category={task.task_type}
                             className="w-3 h-3"
                           />
-                          {cat.kindLabel} · {cat.shortLabel}
+                          {cat.shortLabel}
                         </span>
 
                         <span
@@ -376,12 +436,12 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                         <span
                           className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${prio.badgeStyle}`}
                         >
-                          Prioridad {prio.label}
+                          {prio.label}
                         </span>
 
                         {task.weight_percent !== null && (
                           <span className="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-md bg-[#F7F7F5] text-[#2B2D31] border border-[#D8DADD]">
-                            Peso en corte: {task.weight_percent}%
+                            Peso corte: {task.weight_percent}%
                           </span>
                         )}
                       </div>
@@ -396,7 +456,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                         </p>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-[#5A6068]">
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-[#5A6068]">
                         {task.due_date && (
                           <span className="inline-flex items-center gap-1 font-mono-num">
                             <Calendar className="w-3.5 h-3.5 text-[#FF6B4A]" />
@@ -421,12 +481,12 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                   </div>
 
                   {/* Right Actions */}
-                  <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+                  <div className="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end pt-2 md:pt-0 border-t md:border-t-0 border-[#D8DADD]/60">
                     {task.grade !== null ? (
                       <button
                         type="button"
                         onClick={() => onOpenGradeModal(task)}
-                        className="px-3.5 py-2 rounded-xl bg-[#2B2D31] hover:bg-[#FF6B4A] text-white font-mono-num text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+                        className="flex-1 md:flex-initial justify-center px-3.5 py-2 rounded-xl bg-[#2B2D31] hover:bg-[#FF6B4A] text-white font-mono-num text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
                       >
                         <Award className="w-3.5 h-3.5 text-[#FF6B4A]" />
                         <span>
@@ -438,7 +498,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenGradeModal(task)}
-                        className="px-3.5 py-2 rounded-xl bg-[#FF6B4A] hover:bg-[#e85a3a] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="flex-1 md:flex-initial justify-center px-3.5 py-2 rounded-xl bg-[#FF6B4A] hover:bg-[#e85a3a] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Award className="w-3.5 h-3.5" />
                         <span>Calificar</span>
@@ -451,7 +511,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                       title="Editar actividad"
                       className="p-2 rounded-xl bg-[#F7F7F5] hover:bg-[#D8DADD]/60 text-[#5A6068] hover:text-[#2B2D31] border border-[#D8DADD] cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <Edit3 className="w-4 h-4" />
                     </button>
 
                     <button
@@ -460,7 +520,7 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
                       title="Eliminar actividad"
                       className="p-2 rounded-xl bg-[#F7F7F5] hover:bg-[#FF6B4A]/15 text-[#5A6068] hover:text-[#FF6B4A] border border-[#D8DADD] cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>

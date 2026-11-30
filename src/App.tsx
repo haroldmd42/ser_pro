@@ -40,6 +40,7 @@ const PortalWorkspace: React.FC = () => {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(
     null
   );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   // Modal states
   const [semesterModalOpen, setSemesterModalOpen] = useState(false);
@@ -110,7 +111,7 @@ const PortalWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F7F7F5] text-[#2B2D31] flex flex-col lg:flex-row">
+    <div className="h-dvh overflow-hidden bg-[#F7F7F5] text-[#2B2D31] flex flex-col lg:flex-row">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -119,17 +120,20 @@ const PortalWorkspace: React.FC = () => {
         onOpenNewSubject={handleOpenNewSubject}
         onOpenSemesterModal={() => setSemesterModalOpen(true)}
         onOpenProfileSettings={() => setProfileModalOpen(true)}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         <TopHeader
           activeTab={activeTab}
           onOpenNewSubject={handleOpenNewSubject}
           onOpenNewTask={() => handleOpenNewTask()}
           onOpenSemesterModal={() => setSemesterModalOpen(true)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto min-h-0 p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto min-h-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           <div className="max-w-7xl w-full mx-auto">
             {error && (
               <div className="mb-6 p-4 rounded-xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 text-xs text-[#2B2D31]">

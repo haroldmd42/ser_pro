@@ -10,9 +10,11 @@ import {
   LogOut,
   Plus,
   Settings,
+  X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
+import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
 
 export type NavigationTab = 'overview' | 'subjects' | 'tasks' | 'simulator';
 
@@ -24,6 +26,8 @@ interface SidebarProps {
   onOpenNewSubject: () => void;
   onOpenSemesterModal: () => void;
   onOpenProfileSettings: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -34,6 +38,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenNewSubject,
   onOpenSemesterModal,
   onOpenProfileSettings,
+  mobileOpen,
+  onCloseMobile,
 }) => {
   const { profile, user, signOut } = useAuth();
   const {
@@ -49,23 +55,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems: {
     id: NavigationTab;
     label: string;
+    shortLabel: string;
     icon: React.ReactNode;
     badge?: string | number;
   }[] = [
     {
       id: 'overview',
       label: 'Resumen General',
+      shortLabel: 'Resumen',
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
       id: 'subjects',
       label: 'Materias y Promedios',
+      shortLabel: 'Materias',
       icon: <BookOpen className="w-4 h-4" />,
       badge: subjects.length,
     },
     {
       id: 'tasks',
       label: 'Tareas y Entregas',
+      shortLabel: 'Tareas',
       icon: <CheckSquare className="w-4 h-4" />,
       badge:
         globalStats.pendingTasksCount > 0
@@ -75,12 +85,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'simulator',
       label: 'Proyección de Notas',
+      shortLabel: 'Simulador',
       icon: <Calculator className="w-4 h-4" />,
     },
   ];
 
-  return (
-    <aside className="w-full lg:w-72 lg:h-screen lg:overflow-hidden bg-[#2B2D31] text-[#F7F7F5] flex flex-col justify-between shrink-0 border-b lg:border-b-0 lg:border-r border-[#5A6068]/30">
+  const semesterOptions: SelectOption[] = semesters.map((sem) => {
+    const count = allSubjects.filter((s) => s.semester_id === sem.id).length;
+    return {
+      value: sem.id,
+      label: sem.name,
+      sublabel: sem.period ? `Periodo ${sem.period}` : undefined,
+      badge: `${count} mat.`,
+      icon: <Layers className="w-3.5 h-3.5" />,
+    };
+  });
+
+  const handleSelectNav = (tab: NavigationTab) => {
+    onSelectTab(tab);
+    if (tab !== 'subjects') {
+      onSelectSubject(null);
+    }
+    onCloseMobile();
+  };
+
+  const sidebarContent = (
+    <div className="h-full flex flex-col justify-between bg-[#2B2D31] text-[#F7F7F5]">
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {/* Brand Header */}
         <div className="p-5 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -97,65 +127,55 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </div>
           </div>
-          {activeSemester?.period && (
-            <span className="px-2 py-0.5 rounded-md bg-white/8 text-[11px] font-mono-num text-[#D8DADD] border border-white/10">
-              {activeSemester.period}
-            </span>
-          )}
+
+          <div className="flex items-center gap-2">
+            {activeSemester?.period && (
+              <span className="px-2 py-0.5 rounded-md bg-white/8 text-[11px] font-mono-num text-[#D8DADD] border border-white/10">
+                {activeSemester.period}
+              </span>
+            )}
+            {/* Close button on mobile drawer */}
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="lg:hidden p-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-[#D8DADD] hover:text-white cursor-pointer"
+              aria-label="Cerrar menú"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Active Semester Switcher Bar */}
-        <div className="px-4 pt-3.5 pb-3 border-b border-white/10 shrink-0 bg-black/15">
+        {/* Active Semester Dropdown Selector Bar */}
+        <div className="px-4 pt-3.5 pb-3.5 border-b border-white/10 shrink-0 bg-black/15">
           <div className="flex items-center justify-between px-1 mb-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D8DADD]/70 flex items-center gap-1.5">
               <Layers className="w-3 h-3 text-[#FF6B4A]" />
-              Semestres
+              Semestre Activo
             </span>
             <button
               type="button"
-              onClick={onOpenSemesterModal}
+              onClick={() => {
+                onCloseMobile();
+                onOpenSemesterModal();
+              }}
               className="text-[11px] text-[#FF6B4A] hover:text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Plus className="w-3 h-3" />
-              <span>Nuevo Semestre</span>
+              <span>Gestionar</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {semesters.map((sem) => {
-              const isSelected = sem.id === activeSemester?.id;
-              const semSubjectsCount = allSubjects.filter(
-                (s) => s.semester_id === sem.id
-              ).length;
-
-              return (
-                <button
-                  key={sem.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveSemesterId(sem.id);
-                    onSelectSubject(null);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
-                    isSelected
-                      ? 'bg-[#FF6B4A] text-white shadow-2xs'
-                      : 'bg-white/8 text-[#D8DADD] hover:bg-white/15 hover:text-white border border-white/10'
-                  }`}
-                >
-                  <span>{sem.name}</span>
-                  <span
-                    className={`font-mono-num text-[10px] px-1.5 py-0.2 rounded ${
-                      isSelected
-                        ? 'bg-black/20 text-white'
-                        : 'bg-white/10 text-[#D8DADD]'
-                    }`}
-                  >
-                    {semSubjectsCount}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <CustomSelect
+            size="sm"
+            value={activeSemester?.id || ''}
+            onChange={(semId) => {
+              setActiveSemesterId(semId);
+              onSelectSubject(null);
+            }}
+            options={semesterOptions}
+            placeholder="Seleccionar semestre"
+          />
         </div>
 
         {/* Primary Navigation */}
@@ -172,12 +192,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => {
-                    onSelectTab(item.id);
-                    if (item.id !== 'subjects') {
-                      onSelectSubject(null);
-                    }
-                  }}
+                  onClick={() => handleSelectNav(item.id)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#FF6B4A] text-white shadow-xs'
@@ -209,11 +224,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="px-4 py-2 flex-1 min-h-0 flex flex-col overflow-hidden">
           <div className="flex items-center justify-between px-3 mb-2 shrink-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#D8DADD]/60 truncate">
-              Materias · {activeSemester?.name || 'Semestre 1'} ({subjects.length})
+              Materias · {activeSemester?.name || 'Semestre 1'} (
+              {subjects.length})
             </span>
             <button
               type="button"
-              onClick={onOpenNewSubject}
+              onClick={() => {
+                onCloseMobile();
+                onOpenNewSubject();
+              }}
               title="Agregar materia a este semestre"
               className="text-xs text-[#FF6B4A] hover:text-white flex items-center gap-1 font-medium transition-colors cursor-pointer shrink-0"
             >
@@ -242,6 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => {
                       onSelectSubject(subject.id);
                       onSelectTab('subjects');
+                      onCloseMobile();
                     }}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-all cursor-pointer ${
                       isSelected
@@ -299,8 +319,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <button
             type="button"
-            onClick={onOpenProfileSettings}
-            title="Configuración académica y escala de notas"
+            onClick={() => {
+              onCloseMobile();
+              onOpenProfileSettings();
+            }}
+            title="Configuración académica y respaldo"
             className="p-2 rounded-lg bg-white/8 hover:bg-white/15 text-[#D8DADD] hover:text-white transition-colors shrink-0 cursor-pointer"
           >
             <Settings className="w-4 h-4" />
@@ -316,6 +339,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span>Cerrar Sesión</span>
         </button>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Fixed Sidebar (lg and above) */}
+      <aside className="hidden lg:flex lg:w-72 lg:h-screen lg:overflow-hidden shrink-0 border-r border-[#5A6068]/30 flex-col">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile & Tablet Slide-Over Off-Canvas Drawer (< lg) */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          {/* Backdrop */}
+          <div
+            onClick={onCloseMobile}
+            className="fixed inset-0 bg-[#2B2D31]/65 backdrop-blur-xs transition-opacity"
+          />
+
+          {/* Slide-over panel */}
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl flex flex-col">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Mobile Fixed Bottom Quick-Navigation Bar (< lg) */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#2B2D31] text-[#D8DADD] border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+        {navItems.map((item) => {
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSelectNav(item.id)}
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
+                isActive ? 'text-[#FF6B4A]' : 'text-[#D8DADD] hover:text-white'
+              }`}
+            >
+              <div
+                className={`p-1 rounded-lg ${
+                  isActive ? 'bg-[#FF6B4A]/15 text-[#FF6B4A]' : ''
+                }`}
+              >
+                {item.icon}
+              </div>
+              <span className="mt-0.5">{item.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </>
   );
 };
