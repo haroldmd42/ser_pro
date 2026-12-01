@@ -2,7 +2,11 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/core/lib/supabase';
 import { UniProfile } from '@/core/types/database.types';
-import { authService, SignUpPayload } from '@/services/auth.service';
+import {
+  authService,
+  SignUpPayload,
+  UpdateProfilePayload,
+} from '@/services/auth.service';
 
 interface AuthContextValue {
   session: Session | null;
@@ -14,19 +18,7 @@ interface AuthContextValue {
     payload: SignUpPayload
   ) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
-  updateProfile: (
-    updates: Partial<
-      Pick<
-        UniProfile,
-        | 'full_name'
-        | 'university'
-        | 'career'
-        | 'semester'
-        | 'grading_scale'
-        | 'passing_grade'
-      >
-    >
-  ) => Promise<void>;
+  updateProfile: (updates: UpdateProfilePayload) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -129,19 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setProfile(null);
   };
 
-  const updateProfile = async (
-    updates: Partial<
-      Pick<
-        UniProfile,
-        | 'full_name'
-        | 'university'
-        | 'career'
-        | 'semester'
-        | 'grading_scale'
-        | 'passing_grade'
-      >
-    >
-  ) => {
+  const updateProfile = async (updates: UpdateProfilePayload) => {
     if (!user) return;
     const updated = await authService.updateProfile(user.id, updates);
     setProfile(updated);

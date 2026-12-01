@@ -26,8 +26,25 @@ export interface UniProfile {
   semester: string;
   grading_scale: number;
   passing_grade: number;
+  ntfy_enabled: boolean;
+  ntfy_topic: string;
+  ntfy_days_before: number;
+  ntfy_notify_hour: number;
+  ntfy_timezone: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface UniTaskNotificationLog {
+  id: string;
+  user_id: string;
+  task_id: string;
+  notified_on: string;
+  days_remaining: number;
+  channel: 'ntfy';
+  status: 'sent' | 'failed';
+  error_message: string | null;
+  sent_at: string;
 }
 
 export interface UniSemester {

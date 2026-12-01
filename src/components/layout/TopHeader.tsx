@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  Bell,
+  BellRing,
   BookPlus,
   CheckCircle2,
   Clock,
@@ -17,6 +19,7 @@ interface TopHeaderProps {
   onOpenNewSubject: () => void;
   onOpenNewTask: () => void;
   onOpenSemesterModal: () => void;
+  onOpenNotificationSettings: () => void;
   onOpenMobileMenu: () => void;
 }
 
@@ -55,6 +58,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onOpenNewSubject,
   onOpenNewTask,
   onOpenSemesterModal,
+  onOpenNotificationSettings,
   onOpenMobileMenu,
 }) => {
   const { profile } = useAuth();
@@ -64,6 +68,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const headerInfo = TAB_TITLES[activeTab];
   const scale = profile?.grading_scale ?? 5.0;
   const passing = profile?.passing_grade ?? 3.0;
+  const notificationsActive = Boolean(
+    profile?.ntfy_enabled && profile?.ntfy_topic
+  );
   const semesterGpa =
     globalStats.creditWeightedAverage ?? globalStats.globalAverage;
   const careerGpa =
@@ -115,6 +122,28 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
           {/* Mobile Quick Action Buttons (shown inline on top right on small screens) */}
           <div className="flex xl:hidden items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenNotificationSettings}
+              title={
+                notificationsActive
+                  ? 'Alertas al teléfono activas (ntfy)'
+                  : 'Configurar alertas al teléfono (ntfy)'
+              }
+              className="relative p-2 rounded-xl bg-[#F7F7F5] hover:bg-[#D8DADD]/50 text-[#2B2D31] border border-[#D8DADD] cursor-pointer"
+            >
+              {notificationsActive ? (
+                <BellRing className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <Bell className="w-4 h-4 text-[#5A6068]" />
+              )}
+              <span
+                className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${
+                  notificationsActive ? 'bg-emerald-500' : 'bg-[#FF6B4A]'
+                }`}
+              />
+            </button>
+
             <button
               type="button"
               onClick={onOpenNewSubject}
@@ -207,6 +236,28 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
           {/* Desktop Action Buttons */}
           <div className="hidden xl:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenNotificationSettings}
+              title={
+                notificationsActive
+                  ? `Alertas activas en ntfy (${profile?.ntfy_days_before ?? 3} días antes)`
+                  : 'Configurar alertas al teléfono por ntfy'
+              }
+              className={`relative px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                notificationsActive
+                  ? 'bg-emerald-50 hover:bg-emerald-100/70 text-emerald-800 border-emerald-200'
+                  : 'bg-white hover:bg-[#F7F7F5] text-[#2B2D31] border-[#D8DADD]'
+              }`}
+            >
+              {notificationsActive ? (
+                <BellRing className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <Bell className="w-4 h-4 text-[#FF6B4A]" />
+              )}
+              <span>{notificationsActive ? 'Alertas ON' : 'Alertas'}</span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenNewSubject}
