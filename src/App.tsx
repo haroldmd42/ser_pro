@@ -12,10 +12,7 @@ import { GradeSimulatorView } from '@/components/dashboard/GradeSimulatorView';
 import { SubjectFormModal } from '@/components/subjects/SubjectFormModal';
 import { TaskFormModal } from '@/components/tasks/TaskFormModal';
 import { GradeEntryModal } from '@/components/tasks/GradeEntryModal';
-import {
-  ProfileSettingsModal,
-  ProfileSettingsTab,
-} from '@/components/profile/ProfileSettingsModal';
+import { ProfileSettingsModal } from '@/components/profile/ProfileSettingsModal';
 import { SemesterFormModal } from '@/components/semesters/SemesterFormModal';
 import {
   AcademicCorteId,
@@ -63,13 +60,6 @@ const PortalWorkspace: React.FC = () => {
 
   const [gradingTask, setGradingTask] = useState<UniTask | null>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [profileModalTab, setProfileModalTab] =
-    useState<ProfileSettingsTab>('academic');
-
-  const openProfileSettings = (tab: ProfileSettingsTab = 'academic') => {
-    setProfileModalTab(tab);
-    setProfileModalOpen(true);
-  };
 
   const handleOpenNewSubject = () => {
     setEditingSubject(null);
@@ -129,7 +119,7 @@ const PortalWorkspace: React.FC = () => {
         onSelectSubject={setSelectedSubjectId}
         onOpenNewSubject={handleOpenNewSubject}
         onOpenSemesterModal={() => setSemesterModalOpen(true)}
-        onOpenProfileSettings={() => openProfileSettings('academic')}
+        onOpenProfileSettings={() => setProfileModalOpen(true)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -140,7 +130,6 @@ const PortalWorkspace: React.FC = () => {
           onOpenNewSubject={handleOpenNewSubject}
           onOpenNewTask={() => handleOpenNewTask()}
           onOpenSemesterModal={() => setSemesterModalOpen(true)}
-          onOpenNotificationSettings={() => openProfileSettings('notifications')}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
@@ -239,7 +228,6 @@ const PortalWorkspace: React.FC = () => {
 
       <ProfileSettingsModal
         isOpen={profileModalOpen}
-        initialTab={profileModalTab}
         onClose={() => setProfileModalOpen(false)}
       />
     </div>
