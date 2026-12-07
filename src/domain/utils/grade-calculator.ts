@@ -93,12 +93,24 @@ export function calculateSubjectAnalytics(
   let evaluatedCourseWeightPercent = 0;
   let allocatedCourseWeightPercent = 0;
   let weightedEvaluatedGradeSum = 0;
-  let totalConfiguredCortesWeight = 0;
+
+  const rawCortesWeightSum = ACADEMIC_CORTE_LIST.reduce(
+    (sum, c) => sum + getSubjectCorteWeight(subject, c.id),
+    0
+  );
+  const totalConfiguredCortesWeight = rawCortesWeightSum;
+  // Normalize 33.33 + 33.33 + 33.33 = 99.99% (or 100.01%) to exact 100% so repeating thirds match university platforms
+  const corteWeightNormFactor =
+    rawCortesWeightSum >= 99.9 &&
+    rawCortesWeightSum <= 100.1 &&
+    rawCortesWeightSum !== 100
+      ? 100 / rawCortesWeightSum
+      : 1;
 
   for (const corteMeta of ACADEMIC_CORTE_LIST) {
     const corteId = corteMeta.id;
     const corteWeight = getSubjectCorteWeight(subject, corteId);
-    totalConfiguredCortesWeight += corteWeight;
+    const calcCorteWeight = corteWeight * corteWeightNormFactor;
 
     const tasksInCorte = subjectTasks.filter(
       (t) => (t.corte || 'corte_1') === corteId
@@ -124,6 +136,15 @@ export function calculateSubjectAnalytics(
         ? remainingCortePool / tasksWithoutExplicitWeight
         : 0;
 
+    // Normalize repeating decimals like 33.33 + 33.33 + 33.33 = 99.99% or 66.67 + 33.33 = 100.00%
+    const taskWeightNormFactor =
+      tasksWithoutExplicitWeight === 0 &&
+      configuredWeightSum >= 99.9 &&
+      configuredWeightSum <= 100.1 &&
+      configuredWeightSum !== 100
+        ? 100 / configuredWeightSum
+        : 1;
+
     let corteTotalGrade = 0;
     let corteEvaluatedWeightSum = 0;
     let corteEvaluatedWeightedGradeSum = 0;
@@ -143,10 +164,11 @@ export function calculateSubjectAnalytics(
           : defaultUnweightedShare;
 
       const effectiveWeightInCorte = Math.round(rawWeight * 100) / 100;
+      const calcWeightInCorte = rawWeight * taskWeightNormFactor;
       const normalizedGrade = normalizeTaskGrade(task, gradingScale);
 
       // Course-level weight of this task based on the subject's configured corteWeight
-      const taskCourseWeight = (effectiveWeightInCorte * corteWeight) / 100;
+      const taskCourseWeight = (calcWeightInCorte * calcCorteWeight) / 100;
       allocatedCourseWeightPercent += taskCourseWeight;
 
       let achievedPercent: number | null = null;
@@ -157,18 +179,21 @@ export function calculateSubjectAnalytics(
         corteGradedCount += 1;
         achievedPercent =
           Math.round((normalizedGrade / gradingScale) * 10000) / 100;
-        pointsInCorte = (normalizedGrade * effectiveWeightInCorte) / 100;
+        pointsInCorte = (normalizedGrade * calcWeightInCorte) / 100;
         corteTotalGrade += pointsInCorte;
 
-        corteEvaluatedWeightSum += effectiveWeightInCorte;
-        corteEvaluatedWeightedGradeSum +=
-          normalizedGrade * effectiveWeightInCorte;
+        corteEvaluatedWeightSum += calcWeightInCorte;
+        corteEvaluatedWeightedGradeSum += normalizedGrade * calcWeightInCorte;
 
         evaluatedCourseWeightPercent += taskCourseWeight;
         weightedEvaluatedGradeSum += normalizedGrade * taskCourseWeight;
 
         courseContributionPercent =
-          Math.round(((achievedPercent * taskCourseWeight) / 100) * 100) / 100;
+          Math.round(
+            (((normalizedGrade / gradingScale) * 100 * taskCourseWeight) /
+              100) *
+              100
+          ) / 100;
       }
 
       return {
@@ -183,11 +208,11 @@ export function calculateSubjectAnalytics(
 
     const roundedCorteTotalGrade = Math.round(corteTotalGrade * 100) / 100;
     const corteAchievedPercent =
-      Math.round((roundedCorteTotalGrade / gradingScale) * 10000) / 100;
+      Math.round((corteTotalGrade / gradingScale) * 10000) / 100;
     const coursePointsContributed =
-      Math.round(((roundedCorteTotalGrade * corteWeight) / 100) * 100) / 100;
+      Math.round(((corteTotalGrade * calcCorteWeight) / 100) * 100) / 100;
 
-    totalCourseGrade += (corteTotalGrade * corteWeight) / 100;
+    totalCourseGrade += (corteTotalGrade * calcCorteWeight) / 100;
 
     const corteEvaluatedAverage =
       corteEvaluatedWeightSum > 0
@@ -265,8 +290,10 @@ export function calculateSubjectAnalytics(
     totalConfiguredCortesWeight:
       Math.round(totalConfiguredCortesWeight * 100) / 100,
     accruedWeightedPoints: roundedTotalCourseGrade,
-    evaluatedWeightPercent: Math.round(evaluatedCourseWeightPercent * 10) / 10,
-    allocatedWeightPercent: Math.round(allocatedCourseWeightPercent * 10) / 10,
+    evaluatedWeightPercent:
+      Math.round(evaluatedCourseWeightPercent * 100) / 100,
+    allocatedWeightPercent:
+      Math.round(allocatedCourseWeightPercent * 100) / 100,
     requiredGradeToPass,
     requiredGradeForTarget,
     byCorte,

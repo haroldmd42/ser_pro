@@ -21,6 +21,12 @@ import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
 import { CustomDatePicker } from '@/components/shared/CustomDatePicker';
 import { useAuth } from '@/context/AuthContext';
+import {
+  formatPercentValue,
+  normalizeDecimalInput,
+} from '@/core/utils/security';
+
+const QUICK_CORTE_WEIGHTS = ['25', '33.33', '50', '66.67', '100'];
 
 interface TaskFormModalProps {
   isOpen: boolean;
@@ -142,12 +148,19 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     e.preventDefault();
     if (!subjectId || !title.trim()) return;
 
+    const cleanGrade = grade.trim().replace(/,/g, '.');
     const parsedGrade =
-      grade.trim() !== '' ? Math.max(0, parseFloat(grade)) : null;
-    const parsedMaxGrade = Math.max(1, parseFloat(maxGrade) || scale);
+      cleanGrade !== '' && !Number.isNaN(Number(cleanGrade))
+        ? Math.max(0, parseFloat(cleanGrade))
+        : null;
+    const parsedMaxGrade = Math.max(
+      1,
+      parseFloat(maxGrade.replace(/,/g, '.')) || scale
+    );
+    const cleanWeight = weightPercent.trim().replace(/,/g, '.');
     const parsedWeight =
-      weightPercent.trim() !== ''
-        ? Math.max(0, Math.min(100, parseFloat(weightPercent)))
+      cleanWeight !== '' && !Number.isNaN(Number(cleanWeight))
+        ? Math.max(0, Math.min(100, parseFloat(cleanWeight)))
         : null;
 
     const corteWeight = getSubjectCorteWeight(selectedSubject, corte);
@@ -379,17 +392,33 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 Peso en el Corte (%)
               </label>
               <div className="relative">
-                <Layers className="w-3.5 h-3.5 text-[#5A6068] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Layers className="w-3.5 h-3.5 text-[#5A6068] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="100"
+                  type="text"
+                  inputMode="decimal"
                   value={weightPercent}
-                  onChange={(e) => setWeightPercent(e.target.value)}
-                  placeholder="Opcional (ej. 50)"
+                  onChange={(e) =>
+                    setWeightPercent(normalizeDecimalInput(e.target.value))
+                  }
+                  placeholder="Ej. 33.33 o 66.67"
                   className="w-full pl-8 pr-3 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
                 />
+              </div>
+              <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                {QUICK_CORTE_WEIGHTS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setWeightPercent(preset)}
+                    className={`px-1.5 py-0.5 rounded font-mono-num text-[10px] font-semibold border transition-colors cursor-pointer ${
+                      weightPercent === preset
+                        ? 'bg-[#2B2D31] text-white border-[#2B2D31]'
+                        : 'bg-[#F7F7F5] text-[#5A6068] border-[#D8DADD] hover:text-[#2B2D31]'
+                    }`}
+                  >
+                    {preset}%
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -425,14 +454,13 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                   Nota Obtenida
                 </label>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max={maxGrade || 100}
+                  type="text"
+                  inputMode="decimal"
                   value={grade}
                   onChange={(e) => {
-                    setGrade(e.target.value);
-                    if (e.target.value.trim() !== '') {
+                    const nextVal = normalizeDecimalInput(e.target.value);
+                    setGrade(nextVal);
+                    if (nextVal.trim() !== '') {
                       setStatus('completed');
                     }
                   }}
@@ -446,12 +474,12 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                   Rango Máximo
                 </label>
                 <input
-                  type="number"
-                  step="0.1"
-                  min="1"
-                  max="100"
+                  type="text"
+                  inputMode="decimal"
                   value={maxGrade}
-                  onChange={(e) => setMaxGrade(e.target.value)}
+                  onChange={(e) =>
+                    setMaxGrade(normalizeDecimalInput(e.target.value))
+                  }
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A]"
                 />
               </div>
@@ -490,7 +518,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                   ? 'Guardando...'
                   : editingTask
                   ? 'Guardar Cambios'
-                  : `Registrar en ${ACADEMIC_CORTES[corte].shortLabel} (${activeCorteWeight}%)`}
+                  : `Registrar en ${ACADEMIC_CORTES[corte].shortLabel} (${formatPercentValue(activeCorteWeight)}%)`}
               </span>
             </button>
           </div>

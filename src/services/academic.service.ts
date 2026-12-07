@@ -292,10 +292,10 @@ export const academicService = {
       credits: Math.round(sanitizeNumber(dto.credits, 0, 30, 3)),
       semester: sanitizeText(dto.semester, 120) || 'Semestre 1',
       color_tag: sanitizeHexColor(dto.color_tag, '#FF6B4A'),
-      target_grade: sanitizeNumber(dto.target_grade, 0, 100, 4.0),
-      corte_1_weight: sanitizeNumber(dto.corte_1_weight, 0, 100, 30),
-      corte_2_weight: sanitizeNumber(dto.corte_2_weight, 0, 100, 30),
-      corte_3_weight: sanitizeNumber(dto.corte_3_weight, 0, 100, 40),
+      target_grade: sanitizeNumber(dto.target_grade, 0, 100, 4.0, 2),
+      corte_1_weight: sanitizeNumber(dto.corte_1_weight, 0, 100, 30, 4),
+      corte_2_weight: sanitizeNumber(dto.corte_2_weight, 0, 100, 30, 4),
+      corte_3_weight: sanitizeNumber(dto.corte_3_weight, 0, 100, 40, 4),
     };
 
     const { data, error } = await supabase
@@ -341,11 +341,11 @@ export const academicService = {
     if (dto.target_grade !== undefined)
       payload.target_grade = sanitizeNumber(dto.target_grade, 0, 100, 4.0);
     if (dto.corte_1_weight !== undefined)
-      payload.corte_1_weight = sanitizeNumber(dto.corte_1_weight, 0, 100, 30);
+      payload.corte_1_weight = sanitizeNumber(dto.corte_1_weight, 0, 100, 30, 4);
     if (dto.corte_2_weight !== undefined)
-      payload.corte_2_weight = sanitizeNumber(dto.corte_2_weight, 0, 100, 30);
+      payload.corte_2_weight = sanitizeNumber(dto.corte_2_weight, 0, 100, 30, 4);
     if (dto.corte_3_weight !== undefined)
-      payload.corte_3_weight = sanitizeNumber(dto.corte_3_weight, 0, 100, 40);
+      payload.corte_3_weight = sanitizeNumber(dto.corte_3_weight, 0, 100, 40, 4);
 
     const { data, error } = await supabase
       .from('uni_subjects')
@@ -404,9 +404,9 @@ export const academicService = {
       ? dto.priority
       : 'medium';
 
-    const maxGrade = sanitizeNumber(dto.max_grade, 1, 100, 5.0);
-    const grade = sanitizeNullableNumber(dto.grade, 0, maxGrade);
-    const weightPercent = sanitizeNullableNumber(dto.weight_percent, 0, 100);
+    const maxGrade = sanitizeNumber(dto.max_grade, 1, 100, 5.0, 2);
+    const grade = sanitizeNullableNumber(dto.grade, 0, maxGrade, 2);
+    const weightPercent = sanitizeNullableNumber(dto.weight_percent, 0, 100, 4);
     const completedAt =
       cleanStatus === 'completed' ? new Date().toISOString() : null;
 
@@ -418,9 +418,10 @@ export const academicService = {
         corte: cleanCorte,
         corte_weight_percent: sanitizeNumber(
           dto.corte_weight_percent,
-          1,
+          0.01,
           100,
-          30
+          30,
+          4
         ),
         title: sanitizeText(dto.title, 300) || 'Actividad',
         description: sanitizeText(dto.description, 5000),
@@ -463,9 +464,10 @@ export const academicService = {
     if (dto.corte_weight_percent !== undefined) {
       payload.corte_weight_percent = sanitizeNumber(
         dto.corte_weight_percent,
-        1,
+        0.01,
         100,
-        30
+        30,
+        4
       );
     }
     if (dto.title !== undefined) {
@@ -497,7 +499,8 @@ export const academicService = {
       payload.weight_percent = sanitizeNullableNumber(
         dto.weight_percent,
         0,
-        100
+        100,
+        4
       );
     }
     if (dto.feedback_notes !== undefined) {
@@ -537,9 +540,9 @@ export const academicService = {
       throw new Error('Identificador inválido');
     }
 
-    const maxGrade = sanitizeNumber(dto.max_grade, 1, 100, 5.0);
-    const grade = sanitizeNullableNumber(dto.grade, 0, maxGrade);
-    const weightPercent = sanitizeNullableNumber(dto.weight_percent, 0, 100);
+    const maxGrade = sanitizeNumber(dto.max_grade, 1, 100, 5.0, 2);
+    const grade = sanitizeNullableNumber(dto.grade, 0, maxGrade, 2);
+    const weightPercent = sanitizeNullableNumber(dto.weight_percent, 0, 100, 4);
 
     const payload: Record<string, unknown> = {
       grade,

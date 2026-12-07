@@ -27,6 +27,7 @@ import {
   nativeNotificationsService,
 } from '@/services/native-notifications.service';
 import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
+import { normalizeDecimalInput } from '@/core/utils/security';
 
 export type ProfileModalSection = 'academic' | 'apk_notifications';
 
@@ -200,10 +201,13 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
         return;
       }
 
-      const scaleNum = Math.max(1, Number(gradingScale) || 5.0);
+      const scaleNum = Math.max(
+        1,
+        Number(gradingScale.replace(/,/g, '.')) || 5.0
+      );
       const passNum = Math.min(
         scaleNum,
-        Math.max(0, Number(passingGrade) || 3.0)
+        Math.max(0, Number(passingGrade.replace(/,/g, '.')) || 3.0)
       );
 
       await updateProfile({
@@ -479,12 +483,12 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     Nota Máxima
                   </label>
                   <input
-                    type="number"
-                    step="0.1"
-                    min="1"
-                    max="100"
+                    type="text"
+                    inputMode="decimal"
                     value={gradingScale}
-                    onChange={(e) => setGradingScale(e.target.value)}
+                    onChange={(e) =>
+                      setGradingScale(normalizeDecimalInput(e.target.value))
+                    }
                     className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
                   />
                 </div>
@@ -494,12 +498,12 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     Nota Mín. Aprobatoria
                   </label>
                   <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    max="100"
+                    type="text"
+                    inputMode="decimal"
                     value={passingGrade}
-                    onChange={(e) => setPassingGrade(e.target.value)}
+                    onChange={(e) =>
+                      setPassingGrade(normalizeDecimalInput(e.target.value))
+                    }
                     className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
                   />
                 </div>

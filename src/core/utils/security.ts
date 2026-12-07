@@ -21,6 +21,43 @@ export function sanitizeText(input: unknown, maxLength: number = 300): string {
     .slice(0, maxLength);
 }
 
+function parseFlexibleNumber(input: unknown): number {
+  if (typeof input === 'number') return input;
+  if (typeof input === 'string') {
+    const normalized = input.trim().replace(/,/g, '.');
+    if (!normalized) return Number.NaN;
+    return Number(normalized);
+  }
+  return Number(input);
+}
+
+/**
+ * Cleans user decimal text input while typing (allows digits and one '.' or ',' decimal separator).
+ */
+export function normalizeDecimalInput(raw: string): string {
+  const replaced = raw.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  const firstDot = replaced.indexOf('.');
+  if (firstDot === -1) return replaced;
+  return (
+    replaced.slice(0, firstDot + 1) +
+    replaced.slice(firstDot + 1).replace(/\./g, '')
+  );
+}
+
+/**
+ * Formats a percentage cleanly (e.g. 30 -> "30", 33.33 -> "33.33", 66.67 -> "66.67").
+ */
+export function formatPercentValue(
+  value: number,
+  fixedDecimals?: number
+): string {
+  if (!Number.isFinite(value)) return '0';
+  if (fixedDecimals !== undefined) {
+    return value.toFixed(fixedDecimals);
+  }
+  return Number(value.toFixed(2)).toString();
+}
+
 /**
  * Validates and clamps a numeric value within [min, max].
  */
@@ -28,12 +65,14 @@ export function sanitizeNumber(
   input: unknown,
   min: number,
   max: number,
-  fallback: number
+  fallback: number,
+  decimals: number = 2
 ): number {
-  const num = typeof input === 'number' ? input : Number(input);
+  const num = parseFlexibleNumber(input);
   if (!Number.isFinite(num)) return fallback;
   const clamped = Math.max(min, Math.min(max, num));
-  return Math.round(clamped * 100) / 100;
+  const factor = Math.pow(10, decimals);
+  return Math.round(clamped * factor) / factor;
 }
 
 /**
@@ -42,13 +81,16 @@ export function sanitizeNumber(
 export function sanitizeNullableNumber(
   input: unknown,
   min: number,
-  max: number
+  max: number,
+  decimals: number = 2
 ): number | null {
   if (input === null || input === undefined || input === '') return null;
-  const num = typeof input === 'number' ? input : Number(input);
+  if (typeof input === 'string' && input.trim() === '') return null;
+  const num = parseFlexibleNumber(input);
   if (!Number.isFinite(num)) return null;
   const clamped = Math.max(min, Math.min(max, num));
-  return Math.round(clamped * 100) / 100;
+  const factor = Math.pow(10, decimals);
+  return Math.round(clamped * factor) / factor;
 }
 
 /**

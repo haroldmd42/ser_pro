@@ -5,6 +5,10 @@ import { SUBJECT_COLOR_TAGS } from '@/domain/constants/academic.constants';
 import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
 import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
+import {
+  formatPercentValue,
+  normalizeDecimalInput,
+} from '@/core/utils/security';
 
 interface SubjectFormModalProps {
   isOpen: boolean;
@@ -80,9 +84,18 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
   const selectedSemesterObj =
     semesters.find((s) => s.id === semesterId) || activeSemester;
 
-  const w1 = Math.max(0, Math.min(100, parseFloat(corte1Weight) || 0));
-  const w2 = Math.max(0, Math.min(100, parseFloat(corte2Weight) || 0));
-  const w3 = Math.max(0, Math.min(100, parseFloat(corte3Weight) || 0));
+  const w1 = Math.max(
+    0,
+    Math.min(100, parseFloat(corte1Weight.replace(/,/g, '.')) || 0)
+  );
+  const w2 = Math.max(
+    0,
+    Math.min(100, parseFloat(corte2Weight.replace(/,/g, '.')) || 0)
+  );
+  const w3 = Math.max(
+    0,
+    Math.min(100, parseFloat(corte3Weight.replace(/,/g, '.')) || 0)
+  );
   const totalWeight = Math.round((w1 + w2 + w3) * 100) / 100;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -102,7 +115,10 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
           color_tag: colorTag,
           target_grade: Math.max(
             0,
-            Math.min(scale, parseFloat(targetGrade) || scale * 0.8)
+            Math.min(
+              scale,
+              parseFloat(targetGrade.replace(/,/g, '.')) || scale * 0.8
+            )
           ),
           corte_1_weight: w1,
           corte_2_weight: w2,
@@ -219,12 +235,12 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
                 Nota Meta (sobre {scale.toFixed(1)})
               </label>
               <input
-                type="number"
-                step="0.1"
-                min="0"
-                max={scale}
+                type="text"
+                inputMode="decimal"
                 value={targetGrade}
-                onChange={(e) => setTargetGrade(e.target.value)}
+                onChange={(e) =>
+                  setTargetGrade(normalizeDecimalInput(e.target.value))
+                }
                 className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
               />
             </div>
@@ -239,12 +255,12 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
               </span>
               <span
                 className={`font-mono-num text-xs font-bold px-2 py-0.5 rounded-md ${
-                  Math.abs(totalWeight - 100) < 0.05
+                  Math.abs(totalWeight - 100) <= 0.06
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-[#FF6B4A]/15 text-[#FF6B4A]'
                 }`}
               >
-                Suma: {totalWeight}%
+                Suma: {formatPercentValue(totalWeight)}%
               </span>
             </div>
 
@@ -254,12 +270,13 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
                   1er Corte (%)
                 </label>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="100"
+                  type="text"
+                  inputMode="decimal"
                   value={corte1Weight}
-                  onChange={(e) => setCorte1Weight(e.target.value)}
+                  onChange={(e) =>
+                    setCorte1Weight(normalizeDecimalInput(e.target.value))
+                  }
+                  placeholder="Ej. 30 o 33.33"
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A]"
                 />
               </div>
@@ -269,12 +286,13 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
                   2do Corte (%)
                 </label>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="100"
+                  type="text"
+                  inputMode="decimal"
                   value={corte2Weight}
-                  onChange={(e) => setCorte2Weight(e.target.value)}
+                  onChange={(e) =>
+                    setCorte2Weight(normalizeDecimalInput(e.target.value))
+                  }
+                  placeholder="Ej. 30 o 33.33"
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A]"
                 />
               </div>
@@ -284,12 +302,13 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
                   3er Corte (%)
                 </label>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="100"
+                  type="text"
+                  inputMode="decimal"
                   value={corte3Weight}
-                  onChange={(e) => setCorte3Weight(e.target.value)}
+                  onChange={(e) =>
+                    setCorte3Weight(normalizeDecimalInput(e.target.value))
+                  }
+                  placeholder="Ej. 40 o 33.34"
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A]"
                 />
               </div>

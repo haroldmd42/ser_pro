@@ -28,6 +28,7 @@ import {
 import { useAcademic } from '@/context/AcademicContext';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
+import { formatPercentValue } from '@/core/utils/security';
 
 interface TasksBoardViewProps {
   onOpenNewTask: (
@@ -441,7 +442,8 @@ export const TasksBoardView: React.FC<TasksBoardViewProps> = ({
 
                         {task.weight_percent !== null && (
                           <span className="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-md bg-[#F7F7F5] text-[#2B2D31] border border-[#D8DADD]">
-                            Peso corte: {task.weight_percent}%
+                            Peso corte:{' '}
+                            {formatPercentValue(task.weight_percent)}%
                           </span>
                         )}
                       </div>

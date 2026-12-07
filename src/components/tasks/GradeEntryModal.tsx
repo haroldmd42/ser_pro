@@ -10,6 +10,12 @@ import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
 import { calculateSubjectAnalytics } from '@/domain/utils/grade-calculator';
+import {
+  formatPercentValue,
+  normalizeDecimalInput,
+} from '@/core/utils/security';
+
+const QUICK_CORTE_WEIGHTS = ['25', '33.33', '50', '66.67', '100'];
 
 interface GradeEntryModalProps {
   isOpen: boolean;
@@ -62,14 +68,19 @@ export const GradeEntryModal: React.FC<GradeEntryModalProps> = ({
     TASK_CATEGORIES[task.task_type] ?? TASK_CATEGORIES.otro;
 
   // Live preview of subject's approximate average with this new grade
+  const cleanGradeStr = grade.trim().replace(/,/g, '.');
   const parsedGradePreview =
-    grade.trim() !== '' && !Number.isNaN(Number(grade))
-      ? Math.max(0, Number(grade))
+    cleanGradeStr !== '' && !Number.isNaN(Number(cleanGradeStr))
+      ? Math.max(0, Number(cleanGradeStr))
       : null;
-  const parsedMaxPreview = Math.max(1, Number(maxGrade) || scale);
+  const parsedMaxPreview = Math.max(
+    1,
+    Number(maxGrade.replace(/,/g, '.')) || scale
+  );
+  const cleanWeightStr = weightPercent.trim().replace(/,/g, '.');
   const parsedWeightPreview =
-    weightPercent.trim() !== '' && !Number.isNaN(Number(weightPercent))
-      ? Math.max(0, Math.min(100, Number(weightPercent)))
+    cleanWeightStr !== '' && !Number.isNaN(Number(cleanWeightStr))
+      ? Math.max(0, Math.min(100, Number(cleanWeightStr)))
       : null;
 
   const simulatedTasks = tasks.map((t) =>
@@ -166,53 +177,79 @@ export const GradeEntryModal: React.FC<GradeEntryModalProps> = ({
           </div>
 
           {/* Grade Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
-                Nota Obtenida *
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                required
-                min="0"
-                max={parsedMaxPreview}
-                value={grade}
-                onChange={(e) => setGrade(e.target.value)}
-                placeholder={`Ej. ${(scale * 0.88).toFixed(1)}`}
-                className="w-full px-3.5 py-2.5 text-base font-bold bg-[#F7F7F5] border-2 border-[#FF6B4A] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:bg-white"
-              />
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
+                  Nota Obtenida *
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  value={grade}
+                  onChange={(e) =>
+                    setGrade(normalizeDecimalInput(e.target.value))
+                  }
+                  placeholder={`Ej. ${(scale * 0.88).toFixed(2)}`}
+                  className="w-full px-3.5 py-2.5 text-base font-bold bg-[#F7F7F5] border-2 border-[#FF6B4A] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
+                  Sobre Escala Máx.
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={maxGrade}
+                  onChange={(e) =>
+                    setMaxGrade(normalizeDecimalInput(e.target.value))
+                  }
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
+                  Peso / Corte (%)
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={weightPercent}
+                  onChange={(e) =>
+                    setWeightPercent(normalizeDecimalInput(e.target.value))
+                  }
+                  placeholder="Ej. 33.33 o 66.67"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
-                Sobre Escala Máx.
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min="1"
-                max="100"
-                value={maxGrade}
-                onChange={(e) => setMaxGrade(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
-                Peso / Corte (%)
-              </label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                max="100"
-                value={weightPercent}
-                onChange={(e) => setWeightPercent(e.target.value)}
-                placeholder={`Ej. ${categoryMeta.defaultWeightHint}%`}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] font-mono-num focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
-              />
+            {/* Quick percentage presets for exact platform weights */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-[#5A6068] mr-1">
+                Pesos frecuentes:
+              </span>
+              {QUICK_CORTE_WEIGHTS.map((preset) => {
+                const isSelected = weightPercent === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setWeightPercent(preset)}
+                    className={`px-2 py-0.5 rounded-md font-mono-num text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#2B2D31] text-white border-[#2B2D31]'
+                        : 'bg-[#F7F7F5] text-[#5A6068] border-[#D8DADD] hover:text-[#2B2D31] hover:bg-white'
+                    }`}
+                  >
+                    {preset}%
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -227,7 +264,7 @@ export const GradeEntryModal: React.FC<GradeEntryModalProps> = ({
                   </span>
                   <span className="text-[11px] text-[#D8DADD]/70">
                     {simulatedAnalytics.evaluatedWeightPercent > 0
-                      ? `Ponderado (${simulatedAnalytics.evaluatedWeightPercent}% evaluado)`
+                      ? `Ponderado (${formatPercentValue(simulatedAnalytics.evaluatedWeightPercent)}% evaluado)`
                       : `Promedio aritmético (${simulatedAnalytics.gradedTasksCount} notas)`}
                   </span>
                 </div>

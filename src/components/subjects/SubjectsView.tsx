@@ -34,6 +34,10 @@ import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
+import {
+  formatPercentValue,
+  normalizeDecimalInput,
+} from '@/core/utils/security';
 
 interface SubjectsViewProps {
   selectedSubjectId: string | null;
@@ -158,10 +162,10 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
   };
 
   const saveCorteWeight = async (corteId: AcademicCorteId) => {
-    const parsed = parseFloat(corteWeightInput);
+    const parsed = parseFloat(corteWeightInput.replace(/,/g, '.'));
     if (Number.isNaN(parsed) || parsed < 0 || parsed > 100) return;
 
-    const rounded = Math.round(parsed * 100) / 100;
+    const rounded = Math.round(parsed * 10000) / 10000;
     setSavingCorteWeight(true);
     try {
       const payload =
@@ -543,13 +547,15 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                       <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border-2 border-[#FF6B4A] shadow-2xs">
                         <Percent className="w-3.5 h-3.5 text-[#FF6B4A]" />
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          max="100"
+                          type="text"
+                          inputMode="decimal"
                           autoFocus
                           value={corteWeightInput}
-                          onChange={(e) => setCorteWeightInput(e.target.value)}
+                          onChange={(e) =>
+                            setCorteWeightInput(
+                              normalizeDecimalInput(e.target.value)
+                            )
+                          }
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault();
@@ -702,7 +708,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                                   Peso Corte
                                 </span>
                                 <span className="font-mono-num text-xs font-bold text-[#2B2D31]">
-                                  {item.effectiveWeightInCorte.toFixed(1)}%
+                                  {item.effectiveWeightInCorte.toFixed(2)}%
                                 </span>
                               </div>
                               <div className="border-x border-[#D8DADD]">
@@ -801,8 +807,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                         </span>
                         <span className="text-[10px] text-[#5A6068]">
                           {corteStats
-                            ? `${corteStats.corteAchievedPercent.toFixed(1)}% del corte`
-                            : '0.0%'}
+                            ? `${corteStats.corteAchievedPercent.toFixed(2)}% del corte`
+                            : '0.00%'}
                         </span>
                       </div>
                     </div>
@@ -1253,7 +1259,8 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({
                                 </span>
                                 {task.weight_percent !== null && (
                                   <span className="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-md bg-[#F7F7F5] text-[#2B2D31] border border-[#D8DADD]">
-                                    Peso en corte: {task.weight_percent}%
+                                    Peso en corte:{' '}
+                                    {formatPercentValue(task.weight_percent)}%
                                   </span>
                                 )}
                               </div>

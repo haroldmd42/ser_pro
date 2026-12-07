@@ -15,6 +15,10 @@ import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { CustomSelect, SelectOption } from '@/components/shared/CustomSelect';
+import {
+  formatPercentValue,
+  normalizeDecimalInput,
+} from '@/core/utils/security';
 
 export const GradeSimulatorView: React.FC = () => {
   const { profile } = useAuth();
@@ -63,7 +67,7 @@ export const GradeSimulatorView: React.FC = () => {
     const mergedTasks = subjectTasks.map((t) => {
       const simValue = simulatedGrades[t.id];
       if (simValue !== undefined && simValue.trim() !== '') {
-        const num = parseFloat(simValue);
+        const num = parseFloat(simValue.replace(/,/g, '.'));
         if (!Number.isNaN(num)) {
           return {
             ...t,
@@ -291,7 +295,8 @@ export const GradeSimulatorView: React.FC = () => {
                         </span>
                         {task.weight_percent !== null && (
                           <span className="text-[11px] font-mono-num text-[#5A6068]">
-                            • Peso en corte: {task.weight_percent}%
+                            • Peso en corte:{' '}
+                            {formatPercentValue(task.weight_percent)}%
                           </span>
                         )}
                       </div>
@@ -314,21 +319,19 @@ export const GradeSimulatorView: React.FC = () => {
                         {hasRealGrade ? 'Simular cambio:' : 'Nota simulada:'}
                       </label>
                       <input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        max={task.max_grade || scale}
+                        type="text"
+                        inputMode="decimal"
                         value={simVal}
                         onChange={(e) =>
                           setSimulatedGrades((prev) => ({
                             ...prev,
-                            [task.id]: e.target.value,
+                            [task.id]: normalizeDecimalInput(e.target.value),
                           }))
                         }
                         placeholder={
                           hasRealGrade
                             ? Number(task.grade).toFixed(2)
-                            : `0.0 - ${scale.toFixed(1)}`
+                            : `0.00 - ${scale.toFixed(1)}`
                         }
                         className="w-28 px-3 py-1.5 text-sm font-mono-num font-bold bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] focus:outline-none focus:border-[#FF6B4A] focus:bg-white"
                       />
