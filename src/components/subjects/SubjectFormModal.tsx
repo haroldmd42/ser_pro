@@ -117,9 +117,9 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2B2D31]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-[#D8DADD] w-full max-w-lg overflow-hidden shadow-xl my-6">
-        <div className="px-6 py-4 bg-[#2B2D31] text-white flex items-center justify-between">
+    <div className="fixed inset-0 z-50 bg-[#2B2D31]/65 backdrop-blur-xs flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl border border-[#D8DADD] w-full max-w-lg max-h-[calc(100dvh-1.25rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-xl my-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#2B2D31] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-[#FF6B4A]" />
             <div>
@@ -140,7 +140,10 @@ export const SubjectFormModal: React.FC<SubjectFormModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="p-4 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto"
+        >
           {/* Semester Selector */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">

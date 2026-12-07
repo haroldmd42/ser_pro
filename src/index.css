@@ -9,12 +9,16 @@
     --color-coral: #FF6B4A;
   }
 
+  html,
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #F7F7F5;
     color: #2B2D31;
     margin: 0;
     padding: 0;
+    max-width: 100vw;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -25,6 +29,26 @@
   .font-mono-num {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Ensure comfortable 16px input text on mobile devices to prevent WebView zoom/clipping */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px !important;
+      line-height: 1.35 !important;
+    }
+  }
+
+  /* Clean WebView / Chrome autofill colors so text is always crisp and legible */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: #2B2D31;
+    -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset;
+    transition: background-color 5000s ease-in-out 0s;
   }
 }
 

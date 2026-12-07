@@ -8,6 +8,9 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
   },
   plugins: {
+    SystemBars: {
+      insetsHandling: 'disable',
+    },
     LocalNotifications: {
       smallIcon: 'ic_stat_notify',
       iconColor: '#FF6B4A',

@@ -183,10 +183,10 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   const activeCorteWeight = getSubjectCorteWeight(selectedSubject, corte);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2B2D31]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-[#D8DADD] w-full max-w-2xl overflow-hidden shadow-2xl my-6">
+    <div className="fixed inset-0 z-50 bg-[#2B2D31]/65 backdrop-blur-xs flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl border border-[#D8DADD] w-full max-w-2xl max-h-[calc(100dvh-1.25rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-2xl my-auto">
         {/* Top Modal Header */}
-        <div className="px-6 py-4 bg-[#2B2D31] text-white flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#2B2D31] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <CheckSquare className="w-5 h-5 text-[#FF6B4A]" />
             <div>
@@ -213,7 +213,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
         <form
           onSubmit={handleSubmit}
-          className="p-6 space-y-5 max-h-[84vh] overflow-y-auto"
+          className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto"
         >
           {/* 1. Subject & Title */}
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">

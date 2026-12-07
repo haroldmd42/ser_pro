@@ -114,8 +114,8 @@ export const GradeSimulatorView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="w-64">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex-1 sm:w-64 min-w-0">
             <CustomSelect
               size="sm"
               value={activeSubject.id}
@@ -301,15 +301,15 @@ export const GradeSimulatorView: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#D8DADD]/60">
                     {hasRealGrade && simVal === '' ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-mono-num font-bold">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-mono-num font-bold">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Nota Real: {Number(task.grade).toFixed(2)}
                       </span>
                     ) : null}
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 ml-auto sm:ml-0">
                       <label className="text-xs font-semibold text-[#5A6068]">
                         {hasRealGrade ? 'Simular cambio:' : 'Nota simulada:'}
                       </label>

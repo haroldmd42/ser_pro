@@ -33,7 +33,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   const selectedOption = options.find((opt) => opt.value === value);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
@@ -48,10 +48,10 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside);
     document.addEventListener('keydown', handleEscape);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
   }, []);
@@ -104,7 +104,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1.5 w-full min-w-[200px] bg-white border border-[#D8DADD] rounded-xl shadow-xl py-1.5 max-h-64 overflow-y-auto">
+        <div className="absolute z-50 mt-1.5 left-0 right-0 min-w-[180px] bg-white border border-[#D8DADD] rounded-xl shadow-xl py-1.5 max-h-56 overflow-y-auto">
           {options.length === 0 ? (
             <div className="px-3.5 py-2.5 text-xs text-[#5A6068]">
               Sin opciones disponibles

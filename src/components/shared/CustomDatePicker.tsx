@@ -67,7 +67,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   }, [value]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
@@ -79,10 +79,10 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
       if (event.key === 'Escape') setOpen(false);
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside);
     document.addEventListener('keydown', handleEscape);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
   }, []);
@@ -194,7 +194,14 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1.5 left-0 w-72 max-w-[calc(100vw-3rem)] bg-white border border-[#D8DADD] rounded-2xl shadow-2xl overflow-hidden">
+        <div
+          onClick={() => setOpen(false)}
+          className="max-sm:fixed max-sm:inset-0 max-sm:z-[70] max-sm:bg-[#2B2D31]/60 max-sm:backdrop-blur-xs max-sm:flex max-sm:items-center max-sm:justify-center max-sm:p-4 sm:absolute sm:z-50 sm:mt-1.5 sm:left-0"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-72 max-w-[calc(100vw-2rem)] bg-white border border-[#D8DADD] rounded-2xl shadow-2xl overflow-hidden"
+          >
           {/* Calendar Header (#2B2D31) */}
           <div className="px-4 py-3 bg-[#2B2D31] text-white flex items-center justify-between">
             <button
@@ -285,6 +292,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             >
               Hoy
             </button>
+          </div>
           </div>
         </div>
       )}

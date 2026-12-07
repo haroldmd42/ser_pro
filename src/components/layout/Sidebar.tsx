@@ -28,6 +28,7 @@ interface SidebarProps {
   onOpenProfileSettings: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  hideMobileBottomBar?: boolean;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -40,6 +41,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenProfileSettings,
   mobileOpen,
   onCloseMobile,
+  hideMobileBottomBar = false,
 }) => {
   const { profile, user, signOut } = useAuth();
   const {
@@ -365,31 +367,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      {/* Mobile Fixed Bottom Quick-Navigation Bar (< lg) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#2B2D31] text-[#D8DADD] border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-2xl">
-        {navItems.map((item) => {
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSelectNav(item.id)}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
-                isActive ? 'text-[#FF6B4A]' : 'text-[#D8DADD] hover:text-white'
-              }`}
-            >
-              <div
-                className={`p-1 rounded-lg ${
-                  isActive ? 'bg-[#FF6B4A]/15 text-[#FF6B4A]' : ''
+      {/* Mobile Fixed Bottom Quick-Navigation Bar (< lg), hidden while typing in inputs */}
+      {!hideMobileBottomBar && (
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#2B2D31] text-[#D8DADD] border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+          {navItems.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectNav(item.id)}
+                className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
+                  isActive ? 'text-[#FF6B4A]' : 'text-[#D8DADD] hover:text-white'
                 }`}
               >
-                {item.icon}
-              </div>
-              <span className="mt-0.5">{item.shortLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
+                <div
+                  className={`p-1 rounded-lg ${
+                    isActive ? 'bg-[#FF6B4A]/15 text-[#FF6B4A]' : ''
+                  }`}
+                >
+                  {item.icon}
+                </div>
+                <span className="mt-0.5">{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
 };

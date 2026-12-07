@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { AcademicProvider, useAcademic } from '@/context/AcademicContext';
@@ -26,7 +26,30 @@ import {
   UniTask,
 } from '@/core/types/database.types';
 
-const PortalWorkspace: React.FC = () => {
+const NON_TEXT_INPUT_TYPES = new Set([
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'file',
+  'range',
+  'color',
+]);
+
+function isTextEntryElement(el: EventTarget | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.tagName === 'TEXTAREA') return true;
+  if (el.tagName === 'INPUT') {
+    const type = ((el as HTMLInputElement).type || 'text').toLowerCase();
+    return !NON_TEXT_INPUT_TYPES.has(type);
+  }
+  return el.isContentEditable;
+}
+
+const PortalWorkspace: React.FC<{ inputFocused: boolean }> = ({
+  inputFocused,
+}) => {
   const {
     subjects,
     allSubjects,
@@ -132,6 +155,7 @@ const PortalWorkspace: React.FC = () => {
         onOpenProfileSettings={() => openProfileSettings('academic')}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        hideMobileBottomBar={inputFocused}
       />
 
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
@@ -146,7 +170,11 @@ const PortalWorkspace: React.FC = () => {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto min-h-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+        <main
+          className={`flex-1 overflow-y-auto min-h-0 p-3.5 sm:p-6 lg:p-8 ${
+            inputFocused ? 'pb-6' : 'pb-24'
+          } lg:pb-8`}
+        >
           <div className="max-w-7xl w-full mx-auto">
             {error && (
               <div className="mb-6 p-4 rounded-xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 text-xs text-[#2B2D31]">
@@ -250,10 +278,46 @@ const PortalWorkspace: React.FC = () => {
 
 const RootRouter: React.FC = () => {
   const { session, loading } = useAuth();
+  const [inputFocused, setInputFocused] = useState(false);
+
+  useEffect(() => {
+    let focusTimer: number | undefined;
+    let blurTimer: number | undefined;
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (isTextEntryElement(e.target)) {
+        if (blurTimer) window.clearTimeout(blurTimer);
+        setInputFocused(true);
+        const target = e.target;
+        if (focusTimer) window.clearTimeout(focusTimer);
+        focusTimer = window.setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 240);
+      }
+    };
+
+    const handleFocusOut = () => {
+      if (blurTimer) window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(() => {
+        if (!isTextEntryElement(document.activeElement)) {
+          setInputFocused(false);
+        }
+      }, 120);
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      if (focusTimer) window.clearTimeout(focusTimer);
+      if (blurTimer) window.clearTimeout(blurTimer);
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#2B2D31] text-white flex flex-col items-center justify-center p-6">
+      <div className="min-h-dvh bg-[#2B2D31] text-white flex flex-col items-center justify-center p-6">
         <div className="w-12 h-12 rounded-2xl bg-[#FF6B4A] flex items-center justify-center mb-4 animate-pulse">
           <GraduationCap className="w-6 h-6 text-white" />
         </div>
@@ -273,7 +337,7 @@ const RootRouter: React.FC = () => {
 
   return (
     <AcademicProvider>
-      <PortalWorkspace />
+      <PortalWorkspace inputFocused={inputFocused} />
     </AcademicProvider>
   );
 };

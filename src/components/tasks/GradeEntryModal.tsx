@@ -122,10 +122,10 @@ export const GradeEntryModal: React.FC<GradeEntryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2B2D31]/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-[#D8DADD] w-full max-w-lg overflow-hidden shadow-xl">
+    <div className="fixed inset-0 z-50 bg-[#2B2D31]/65 backdrop-blur-xs flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl border border-[#D8DADD] w-full max-w-lg max-h-[calc(100dvh-1.25rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-xl my-auto">
         {/* Header */}
-        <div className="px-6 py-4 bg-[#2B2D31] text-white flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#2B2D31] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <Award className="w-5 h-5 text-[#FF6B4A]" />
             <div>
@@ -146,7 +146,10 @@ export const GradeEntryModal: React.FC<GradeEntryModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto"
+        >
           {/* Task Summary Banner */}
           <div className="p-3.5 rounded-xl bg-[#F7F7F5] border border-[#D8DADD] flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#2B2D31] text-white flex items-center justify-center shrink-0 mt-0.5">
@@ -174,7 +177,6 @@ export const GradeEntryModal: React.FC<GradeEntryModalProps> = ({
                 required
                 min="0"
                 max={parsedMaxPreview}
-                autoFocus
                 value={grade}
                 onChange={(e) => setGrade(e.target.value)}
                 placeholder={`Ej. ${(scale * 0.88).toFixed(1)}`}

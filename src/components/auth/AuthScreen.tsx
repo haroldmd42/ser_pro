@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
   ArrowRight,
   Award,
   BookOpen,
+  Building2,
   CheckCircle2,
+  Eye,
+  EyeOff,
   GraduationCap,
   Layers,
   Lock,
@@ -11,8 +15,6 @@ import {
   ShieldCheck,
   TrendingUp,
   User,
-  Building2,
-  AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -21,6 +23,7 @@ export const AuthScreen: React.FC = () => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [university, setUniversity] = useState('');
   const [career, setCareer] = useState('');
@@ -36,7 +39,9 @@ export const AuthScreen: React.FC = () => {
     setInfoMsg(null);
 
     if (!email.trim() || !password.trim()) {
-      setErrorMsg('Por favor ingresa tu correo institucional o personal y contraseña.');
+      setErrorMsg(
+        'Por favor ingresa tu correo institucional o personal y contraseña.'
+      );
       return;
     }
 
@@ -66,18 +71,21 @@ export const AuthScreen: React.FC = () => {
 
         if (needsEmailConfirmation) {
           setInfoMsg(
-            'Cuenta registrada exitosamente en Supabase. Revisa tu bandeja de correo para confirmar tu cuenta antes de iniciar sesión (o desactiva "Confirm email" en Authentication > Providers > Email en tu panel de Supabase para acceso directo).'
+            'Cuenta registrada exitosamente en Supabase. Revisa tu bandeja de correo para confirmar tu cuenta antes de iniciar sesión.'
           );
           setMode('login');
         }
       }
     } catch (err: unknown) {
-      const raw = err instanceof Error ? err.message : 'Error de autenticación';
+      const raw =
+        err instanceof Error ? err.message : 'Error de autenticación';
       if (raw.includes('Invalid login credentials')) {
-        setErrorMsg('Credenciales incorrectas. Verifica tu correo y contraseña o regístrate.');
+        setErrorMsg(
+          'Credenciales incorrectas. Verifica tu correo y contraseña o regístrate.'
+        );
       } else if (raw.includes('Email not confirmed')) {
         setErrorMsg(
-          'Tu correo aún no ha sido confirmado. Revisa tu bandeja de entrada o desactiva "Confirm email" en tu proyecto de Supabase.'
+          'Tu correo aún no ha sido confirmado. Revisa tu bandeja de entrada.'
         );
       } else if (raw.includes('User already registered')) {
         setErrorMsg('Este correo ya está registrado. Intenta iniciar sesión.');
@@ -90,10 +98,29 @@ export const AuthScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#2B2D31] flex flex-col lg:flex-row">
-      {/* Left Architectural Showcase Column (#2B2D31) */}
-      <div className="lg:w-[46%] bg-[#2B2D31] text-[#F7F7F5] p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
-        {/* Subtle geometric architectural grid accent */}
+    <div className="min-h-dvh bg-[#F7F7F5] text-[#2B2D31] flex flex-col lg:flex-row overflow-y-auto">
+      {/* Compact Mobile Header (< lg) so Login Form stays immediately visible above the keyboard */}
+      <div className="lg:hidden bg-[#2B2D31] text-white px-5 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#FF6B4A] flex items-center justify-center text-white shadow-xs shrink-0">
+            <GraduationCap className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="font-display font-bold text-base tracking-tight text-white block leading-none">
+              VÉRTICE ACADÉMICO
+            </span>
+            <span className="text-[11px] text-[#D8DADD] tracking-wider uppercase">
+              Portal Universitario
+            </span>
+          </div>
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-[#D8DADD] font-medium">
+          Notas y Cortes
+        </span>
+      </div>
+
+      {/* Desktop Left Architectural Showcase Column (lg and above) */}
+      <div className="hidden lg:flex lg:w-[46%] bg-[#2B2D31] text-[#F7F7F5] p-14 flex-col justify-between relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
@@ -129,10 +156,12 @@ export const AuthScreen: React.FC = () => {
             </h1>
 
             <p className="text-[#D8DADD] text-sm lg:text-base leading-relaxed mb-8">
-              Organiza tus tareas pendientes y cumplidas, clasifícalas por materia y tipo de actividad (Parcial, Quiz, Trabajo Final, Laboratorio) y registra tus calificaciones para conocer tu promedio aproximado en tiempo real.
+              Organiza tus tareas pendientes y cumplidas, clasifícalas por
+              materia y tipo de actividad (Parcial, Quiz, Trabajo Final,
+              Laboratorio) y registra tus calificaciones para conocer tu
+              promedio aproximado en tiempo real.
             </p>
 
-            {/* Feature Pillars */}
             <div className="space-y-4">
               <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
                 <div className="w-8 h-8 rounded-lg bg-[#FF6B4A]/20 text-[#FF6B4A] flex items-center justify-center shrink-0 mt-0.5">
@@ -143,7 +172,9 @@ export const AuthScreen: React.FC = () => {
                     Categorización por Materia y Tipo de Tarea
                   </h3>
                   <p className="text-xs text-[#D8DADD]/80 mt-0.5">
-                    Estructura cada asignatura en Parciales, Quices, Trabajos Finales, Talleres y Proyectos con estado Pendiente o Cumplida.
+                    Estructura cada asignatura en Parciales, Quices, Trabajos
+                    Finales, Talleres y Proyectos con estado Pendiente o
+                    Cumplida.
                   </p>
                 </div>
               </div>
@@ -157,7 +188,9 @@ export const AuthScreen: React.FC = () => {
                     Cálculo de Promedio Aproximado y Proyección
                   </h3>
                   <p className="text-xs text-[#D8DADD]/80 mt-0.5">
-                    Agrega tu nota al finalizar cada entrega para calcular automáticamente el promedio ponderado o aritmético de cada materia.
+                    Agrega tu nota al finalizar cada entrega para calcular
+                    automáticamente el promedio ponderado o aritmético de cada
+                    materia.
                   </p>
                 </div>
               </div>
@@ -171,7 +204,8 @@ export const AuthScreen: React.FC = () => {
                     Persistencia Segura con Supabase RLS
                   </h3>
                   <p className="text-xs text-[#D8DADD]/80 mt-0.5">
-                    Tus materias, entregas y calificaciones están protegidas con políticas Row-Level Security por estudiante.
+                    Tus materias, entregas y calificaciones están protegidas con
+                    políticas Row-Level Security por estudiante.
                   </p>
                 </div>
               </div>
@@ -179,7 +213,6 @@ export const AuthScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Mini Preview Card */}
         <div className="relative z-10 mt-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-[#D8DADD]">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#FF6B4A]" />
@@ -189,11 +222,11 @@ export const AuthScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Right Authentication Form Column (#F7F7F5) */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-16">
-        <div className="w-full max-w-md">
+      {/* Authentication Form Column */}
+      <div className="flex-1 flex items-start lg:items-center justify-center px-4 py-5 sm:p-10 lg:p-16">
+        <div className="w-full max-w-md my-auto">
           {/* Mode Switcher */}
-          <div className="bg-white p-1.5 rounded-xl border border-[#D8DADD] flex mb-8 shadow-2xs">
+          <div className="bg-white p-1.5 rounded-xl border border-[#D8DADD] flex mb-5 sm:mb-7 shadow-2xs">
             <button
               type="button"
               onClick={() => {
@@ -224,14 +257,14 @@ export const AuthScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#D8DADD] p-7 sm:p-8 shadow-xs">
-            <div className="mb-6">
-              <h2 className="font-display text-2xl font-bold text-[#2B2D31]">
+          <div className="bg-white rounded-2xl border border-[#D8DADD] p-5 sm:p-8 shadow-xs">
+            <div className="mb-5">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#2B2D31]">
                 {mode === 'login'
                   ? 'Bienvenido de nuevo'
                   : 'Registro Universitario'}
               </h2>
-              <p className="text-sm text-[#5A6068] mt-1">
+              <p className="text-xs sm:text-sm text-[#5A6068] mt-1">
                 {mode === 'login'
                   ? 'Ingresa tus credenciales para acceder a tus materias y notas.'
                   : 'Configura tu perfil académico para gestionar tus materias y promedios.'}
@@ -239,14 +272,14 @@ export const AuthScreen: React.FC = () => {
             </div>
 
             {errorMsg && (
-              <div className="mb-5 p-3.5 rounded-xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-start gap-2.5 text-xs text-[#2B2D31]">
+              <div className="mb-4 p-3.5 rounded-xl bg-[#FF6B4A]/10 border border-[#FF6B4A]/30 flex items-start gap-2.5 text-xs text-[#2B2D31]">
                 <AlertCircle className="w-4 h-4 text-[#FF6B4A] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{errorMsg}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-900">
+              <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-900">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{infoMsg}</span>
               </div>
@@ -260,14 +293,15 @@ export const AuthScreen: React.FC = () => {
                       Nombre Completo
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <User className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         required
+                        autoComplete="name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Ej. Santiago Morales"
-                        className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
+                        className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
                       />
                     </div>
                   </div>
@@ -278,29 +312,29 @@ export const AuthScreen: React.FC = () => {
                         Universidad
                       </label>
                       <div className="relative">
-                        <Building2 className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Building2 className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="text"
                           value={university}
                           onChange={(e) => setUniversity(e.target.value)}
                           placeholder="Ej. Univ. Nacional"
-                          className="w-full pl-10 pr-3 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
+                          className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
                         />
                       </div>
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6068] mb-1.5">
-                        Carrera / Semestre
+                        Carrera / Programa
                       </label>
                       <div className="relative">
-                        <Award className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Award className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="text"
                           value={career}
                           onChange={(e) => setCareer(e.target.value)}
                           placeholder="Ej. Ing. de Sistemas"
-                          className="w-full pl-10 pr-3 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
+                          className="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -313,14 +347,18 @@ export const AuthScreen: React.FC = () => {
                   Correo Electrónico
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="estudiante@universidad.edu"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
+                    className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
                   />
                 </div>
               </div>
@@ -330,16 +368,40 @@ export const AuthScreen: React.FC = () => {
                   Contraseña
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#5A6068] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={
+                      mode === 'login' ? 'current-password' : 'new-password'
+                    }
                     required
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
+                    className="w-full pl-10 pr-11 py-2.5 text-base sm:text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] placeholder:text-[#5A6068]/60 focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword
+                        ? 'Ocultar contraseña'
+                        : 'Mostrar contraseña'
+                    }
+                    title={
+                      showPassword
+                        ? 'Ocultar contraseña'
+                        : 'Mostrar contraseña'
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#5A6068] hover:text-[#2B2D31] hover:bg-[#D8DADD]/40 transition-colors cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -353,7 +415,7 @@ export const AuthScreen: React.FC = () => {
                     value={semester}
                     onChange={(e) => setSemester(e.target.value)}
                     placeholder="2026-2"
-                    className="w-full px-3.5 py-2 text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[#F7F7F5] border border-[#D8DADD] rounded-xl text-[#2B2D31] focus:outline-none focus:border-[#FF6B4A] focus:bg-white transition-colors"
                   />
                 </div>
               )}
