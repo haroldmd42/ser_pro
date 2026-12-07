@@ -12,7 +12,10 @@ import { GradeSimulatorView } from '@/components/dashboard/GradeSimulatorView';
 import { SubjectFormModal } from '@/components/subjects/SubjectFormModal';
 import { TaskFormModal } from '@/components/tasks/TaskFormModal';
 import { GradeEntryModal } from '@/components/tasks/GradeEntryModal';
-import { ProfileSettingsModal } from '@/components/profile/ProfileSettingsModal';
+import {
+  ProfileModalSection,
+  ProfileSettingsModal,
+} from '@/components/profile/ProfileSettingsModal';
 import { SemesterFormModal } from '@/components/semesters/SemesterFormModal';
 import {
   AcademicCorteId,
@@ -60,6 +63,13 @@ const PortalWorkspace: React.FC = () => {
 
   const [gradingTask, setGradingTask] = useState<UniTask | null>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profileModalSection, setProfileModalSection] =
+    useState<ProfileModalSection>('academic');
+
+  const openProfileSettings = (section: ProfileModalSection = 'academic') => {
+    setProfileModalSection(section);
+    setProfileModalOpen(true);
+  };
 
   const handleOpenNewSubject = () => {
     setEditingSubject(null);
@@ -119,7 +129,7 @@ const PortalWorkspace: React.FC = () => {
         onSelectSubject={setSelectedSubjectId}
         onOpenNewSubject={handleOpenNewSubject}
         onOpenSemesterModal={() => setSemesterModalOpen(true)}
-        onOpenProfileSettings={() => setProfileModalOpen(true)}
+        onOpenProfileSettings={() => openProfileSettings('academic')}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -130,6 +140,9 @@ const PortalWorkspace: React.FC = () => {
           onOpenNewSubject={handleOpenNewSubject}
           onOpenNewTask={() => handleOpenNewTask()}
           onOpenSemesterModal={() => setSemesterModalOpen(true)}
+          onOpenApkNotifications={() =>
+            openProfileSettings('apk_notifications')
+          }
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
@@ -228,6 +241,7 @@ const PortalWorkspace: React.FC = () => {
 
       <ProfileSettingsModal
         isOpen={profileModalOpen}
+        initialSection={profileModalSection}
         onClose={() => setProfileModalOpen(false)}
       />
     </div>

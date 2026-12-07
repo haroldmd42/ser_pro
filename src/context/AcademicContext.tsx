@@ -23,7 +23,12 @@ import {
   calculateGlobalGPA,
   calculateSubjectAnalytics,
 } from '@/domain/utils/grade-calculator';
+import { App as CapacitorApp } from '@capacitor/app';
 import { academicService } from '@/services/academic.service';
+import {
+  isNativeMobileApp,
+  nativeNotificationsService,
+} from '@/services/native-notifications.service';
 import { useAuth } from '@/context/AuthContext';
 
 interface AcademicContextValue {
@@ -61,6 +66,7 @@ interface AcademicContextValue {
     totalCredits: number;
   };
   refreshAll: () => Promise<void>;
+  resyncNativeNotifications: () => Promise<number>;
   createSemester: (dto: CreateSemesterDTO) => Promise<UniSemester>;
   updateSemester: (id: string, dto: UpdateSemesterDTO) => Promise<UniSemester>;
   deleteSemester: (id: string) => Promise<void>;
@@ -140,6 +146,53 @@ export const AcademicProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     refreshAll();
   }, [refreshAll]);
+
+  // Inside Android APK: refresh tasks from Supabase whenever app returns to foreground
+  useEffect(() => {
+    if (!isNativeMobileApp() || !user) return;
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+    let disposed = false;
+
+    CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive && !disposed) {
+        refreshAll();
+      }
+    })
+      .then((handle) => {
+        if (disposed) {
+          handle.remove();
+        } else {
+          listenerHandle = handle;
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      disposed = true;
+      if (listenerHandle) {
+        listenerHandle.remove().catch(() => {});
+      }
+    };
+  }, [user, refreshAll]);
+
+  // Inside Android APK: automatically schedule/update native local notifications
+  useEffect(() => {
+    if (!isNativeMobileApp() || !user || loadingData) return;
+    nativeNotificationsService
+      .syncTaskNotifications(allTasks, allSubjects, {
+        allowAutoPromptOnce: true,
+      })
+      .catch(() => {});
+  }, [user, loadingData, allTasks, allSubjects]);
+
+  const resyncNativeNotifications = useCallback(async (): Promise<number> => {
+    if (!isNativeMobileApp() || !user) return 0;
+    const res = await nativeNotificationsService.syncTaskNotifications(
+      allTasks,
+      allSubjects
+    );
+    return res.scheduledCount;
+  }, [user, allTasks, allSubjects]);
 
   const activeSemester = useMemo(
     () =>
@@ -349,6 +402,7 @@ export const AcademicProvider: React.FC<{ children: React.ReactNode }> = ({
         globalStats,
         careerStats,
         refreshAll,
+        resyncNativeNotifications,
         createSemester,
         updateSemester,
         deleteSemester,

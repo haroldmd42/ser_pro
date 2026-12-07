@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  BellRing,
   BookPlus,
   CheckCircle2,
   Clock,
@@ -11,12 +12,14 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useAcademic } from '@/context/AcademicContext';
 import { NavigationTab } from '@/components/layout/Sidebar';
+import { isNativeMobileApp } from '@/services/native-notifications.service';
 
 interface TopHeaderProps {
   activeTab: NavigationTab;
   onOpenNewSubject: () => void;
   onOpenNewTask: () => void;
   onOpenSemesterModal: () => void;
+  onOpenApkNotifications: () => void;
   onOpenMobileMenu: () => void;
 }
 
@@ -55,8 +58,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onOpenNewSubject,
   onOpenNewTask,
   onOpenSemesterModal,
+  onOpenApkNotifications,
   onOpenMobileMenu,
 }) => {
+  const isNativeApk = isNativeMobileApp();
   const { profile } = useAuth();
   const { activeSemester, semesters, globalStats, careerStats, subjects } =
     useAcademic();
@@ -115,6 +120,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
           {/* Mobile Quick Action Buttons (shown inline on top right on small screens) */}
           <div className="flex xl:hidden items-center gap-1.5 shrink-0">
+            {isNativeApk && (
+              <button
+                type="button"
+                onClick={onOpenApkNotifications}
+                title="Notificaciones de la APK"
+                className="p-2 rounded-xl bg-[#F7F7F5] hover:bg-[#D8DADD]/50 text-[#2B2D31] border border-[#D8DADD] cursor-pointer"
+              >
+                <BellRing className="w-4 h-4 text-[#FF6B4A]" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenNewSubject}
@@ -207,6 +223,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
           {/* Desktop Action Buttons */}
           <div className="hidden xl:flex items-center gap-2.5">
+            {isNativeApk && (
+              <button
+                type="button"
+                onClick={onOpenApkNotifications}
+                className="px-3 py-2.5 rounded-xl bg-white hover:bg-[#F7F7F5] text-[#2B2D31] border border-[#D8DADD] text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <BellRing className="w-4 h-4 text-[#FF6B4A]" />
+                <span>Notificaciones App</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenNewSubject}
